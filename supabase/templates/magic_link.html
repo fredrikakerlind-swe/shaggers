@@ -1,5 +1,53 @@
-<h2>Shaggers</h2>
-<p><strong>English:</strong> Tap the link to log in, or type the code in the app.</p>
-<p><strong>Svenska:</strong> Tryck på länken för att logga in, eller skriv in koden i appen.</p>
-<p style="font-size:28px;letter-spacing:6px;font-weight:bold">{{ .Token }}</p>
-<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Log in / Logga in</a></p>
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#1f2937;line-height:1.5">
+  <h2 style="color:#166534;margin-bottom:4px">⛳ Shaggers</h2>
+
+  <p><strong>Your login code / Din inloggningskod:</strong></p>
+  <p style="font-size:32px;letter-spacing:8px;font-weight:bold;margin:8px 0">{{ .Token }}</p>
+  <p style="margin:16px 0">
+    <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email"
+       style="background:#166534;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">
+      Log in / Logga in
+    </a>
+  </p>
+  <p style="font-size:13px;color:#6b7280">The code and the button work once, for 1 hour. / Koden och knappen fungerar en gång, i 1 timme.</p>
+
+  <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
+
+  <h3 style="margin-bottom:4px">🇬🇧 Get the app on your home screen</h3>
+
+  <p><strong>📱 iPhone</strong></p>
+  <ol style="padding-left:20px;margin-top:4px">
+    <li>Open <a href="https://shaggers.vercel.app">shaggers.vercel.app</a> in <strong>Safari</strong>.</li>
+    <li>Tap the <strong>Share</strong> button (the square with an arrow) and choose <strong>Add to Home Screen</strong>.</li>
+    <li>Open <strong>Shaggers</strong> from your home screen, enter your email and type the <strong>code</strong> above.</li>
+  </ol>
+  <p style="font-size:13px;color:#6b7280">On iPhone the home screen app logs in on its own, so use the code, not the button.</p>
+
+  <p><strong>🤖 Android</strong></p>
+  <ol style="padding-left:20px;margin-top:4px">
+    <li>Tap <strong>Log in</strong> above. The app opens in <strong>Chrome</strong>.</li>
+    <li>Tap the menu <strong>⋮</strong> and choose <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</li>
+    <li>Open <strong>Shaggers</strong> from your home screen. You are already logged in.</li>
+  </ol>
+
+  <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
+
+  <h3 style="margin-bottom:4px">🇸🇪 Lägg appen på hemskärmen</h3>
+
+  <p><strong>📱 iPhone</strong></p>
+  <ol style="padding-left:20px;margin-top:4px">
+    <li>Öppna <a href="https://shaggers.vercel.app">shaggers.vercel.app</a> i <strong>Safari</strong>.</li>
+    <li>Tryck på <strong>Dela</strong> (fyrkanten med en pil) och välj <strong>Lägg till på hemskärmen</strong>.</li>
+    <li>Öppna <strong>Shaggers</strong> från hemskärmen, skriv din e-post och skriv in <strong>koden</strong> ovan.</li>
+  </ol>
+  <p style="font-size:13px;color:#6b7280">På iPhone loggar appen på hemskärmen in för sig själv, så använd koden och inte knappen.</p>
+
+  <p><strong>🤖 Android</strong></p>
+  <ol style="padding-left:20px;margin-top:4px">
+    <li>Tryck på <strong>Logga in</strong> ovan. Appen öppnas i <strong>Chrome</strong>.</li>
+    <li>Tryck på menyn <strong>⋮</strong> och välj <strong>Lägg till på startskärmen</strong> (eller <strong>Installera app</strong>).</li>
+    <li>Öppna <strong>Shaggers</strong> från hemskärmen. Du är redan inloggad.</li>
+  </ol>
+
+  <p style="font-size:13px;color:#6b7280;margin-top:24px">Didn't ask to log in? Just ignore this email. / Har du inte bett om att logga in? Då kan du strunta i mejlet.</p>
+</div>
