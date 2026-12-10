@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Card } from "@/components/Card";
+import { PaymentBox } from "@/components/PaymentBox";
+import { RoundHeader } from "@/components/RoundHeader";
+import { ScoreBox } from "@/components/ScoreBox";
+import { SignupBox } from "@/components/SignupBox";
+import { fmt } from "@/lib/i18n";
+import { formatRules, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
+import { getMemberSession, getSettings, ROUND_SELECT } from "@/lib/session";
+import type { Payment, Round, Season, Signup } from "@/lib/types";
+
+export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
+  const { id } = await params;
+  const { supabase, member, t, locale } = await getMemberSession();
+
+  const { data: round } = await supabase.from("rounds").select(ROUND_SELECT).eq("id", id).maybeSingle<Round>();
+  if (!round) notFound();
+  const [{ data: season }, { data: signupRows }, { data: payment }, { data: scores }, settings] = await Promise.all([
+    supabase.from("seasons").select("*").eq("id", round.season_id).single<Season>(),
+    supabase.from("signups").select("member_id, attending, tee_preference, members(full_name)").eq("round_id", id),
+    supabase.from("payments").select("*").eq("round_id", id).eq("member_id", member.id).maybeSingle<Payment>(),
+    supabase.from("scores").select("part, points, penalty, hcp, status").eq("round_id", id).eq("member_id", member.id),
+    getSettings(),
+  ]);
+  if (!season) notFound();
+
+  const all = (signupRows ?? []) as unknown as (Signup & { members: { full_name: string } | null })[];
+  const mine = all.find((s) => s.member_id === member.id) ?? null;
+  const attending = all.filter((s) => s.attending).map((s) => s.members?.full_name ?? "?").sort();
+  const rules = formatRules(round.game_formats, locale);
+  const notes = locale === "sv" ? round.notes_sv : round.notes_en;
+  const played = round.play_date <= todayInSweden();
+  const competition = round.kind === "competition" && !round.cancelled;
+
+  return (
+    <>
+      <Link href="/schedule" className="text-sm text-green-900 underline">← {t.nav.schedule}</Link>
+      <Card className="space-y-3">
+        <RoundHeader round={round} season={season} t={t} locale={locale} />
+        {rules && (
+          <div>
+            <h3 className="text-sm font-semibold">{t.round.rules}</h3>
+            <p className="whitespace-pre-line text-sm text-gray-700">{rules}</p>
+            {round.game_formats?.team_size && round.game_formats.team_size > 1 && (
+              <p className="text-sm text-gray-700">{fmt(t.round.teamSize, { n: round.game_formats.team_size })}</p>
+            )}
+            {round.game_formats?.double_points_net_birdie && <p className="text-sm font-medium text-green-800">{t.round.doublePoints}</p>}
+          </div>
+        )}
+        {notes && <p className="whitespace-pre-line rounded-lg bg-amber-50 p-3 text-sm">{notes}</p>}
+      </Card>
+
+      {competition && (
+        <Card>
+          <SignupBox round={round} signup={mine} t={t} locale={locale} />
+        </Card>
+      )}
+
+      {competition && mine?.attending && (
+        <Card>
+          <h3 className="mb-2 font-semibold">{t.pay.title}</h3>
+          <PaymentBox
+            t={t} kind="round" seasonId={season.id} roundId={round.id}
+            amount={roundFee(round, season)} message={swishMessageForRound(round)}
+            payment={payment} swishNumber={settings.swish_number} payeeName={settings.swish_payee_name}
+            hint={t.pay.lateWarning}
+          />
+        </Card>
+      )}
+
+      {competition && (
+        <Card>
+          <div id="score" className="scroll-mt-20" />
+          {played ? (
+            <ScoreBox round={round} scores={scores ?? []} memberHcp={member.hcp} t={t} />
+          ) : (
+            <>
+              <h3 className="font-semibold">{t.score.title}</h3>
+              <p className="text-sm text-gray-600">{t.score.notYet}</p>
+            </>
+          )}
+        </Card>
+      )}
+
+      {competition && (
+        <Card>
+          <h3 className="mb-2 font-semibold">{fmt(t.round.attending, { n: attending.length })}</h3>
+          {attending.length ? (
+            <ul className="grid grid-cols-2 gap-x-3 text-sm">{attending.map((n, i) => <li key={i}>{n}</li>)}</ul>
+          ) : (
+            <p className="text-sm text-gray-500">{t.common.none}</p>
+          )}
+        </Card>
+      )}
+    </>
+  );
+}

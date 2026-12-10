@@ -1,0 +1,113 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getMemberSession, getSession } from "@/lib/session";
+import { LOCALE_COOKIE } from "@/lib/i18n";
+import type { ScorePart } from "@/lib/types";
+
+// All checks that matter (who may do what, deadlines, amounts) are enforced
+// by the database. These actions only pass the member's choices on.
+
+function refresh() {
+  revalidatePath("/", "layout");
+}
+
+export async function saveSignup(formData: FormData) {
+  const { supabase, member } = await getMemberSession();
+  const roundId = String(formData.get("round_id"));
+  const attending = formData.get("attending") === "yes";
+  const pref = String(formData.get("tee_preference") ?? "none");
+  const { error } = await supabase.from("signups").upsert({
+    round_id: roundId,
+    member_id: member.id,
+    attending,
+    tee_preference: attending && ["early", "late"].includes(pref) ? pref : "none",
+  });
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+export async function markPaid(formData: FormData) {
+  const { supabase, member } = await getMemberSession();
+  const kind = String(formData.get("kind")) as "round" | "annual";
+  const seasonId = String(formData.get("season_id"));
+  const roundId = kind === "round" ? String(formData.get("round_id")) : null;
+  const paid = formData.get("paid") === "yes";
+
+  let query = supabase.from("payments").select("id").eq("member_id", member.id).eq("kind", kind);
+  query = roundId ? query.eq("round_id", roundId) : query.eq("season_id", seasonId);
+  const { data: existing } = await query.maybeSingle();
+
+  const marked_paid_at = paid ? new Date().toISOString() : null;
+  const { error } = existing
+    ? await supabase.from("payments").update({ marked_paid_at }).eq("id", existing.id)
+    : await supabase.from("payments").insert({
+        member_id: member.id,
+        season_id: seasonId,
+        round_id: roundId,
+        kind,
+        amount: 0, // the database fills in the correct amount
+        marked_paid_at,
+      });
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+export async function saveScore(formData: FormData) {
+  const { supabase, member } = await getMemberSession();
+  const roundId = String(formData.get("round_id"));
+  const part = String(formData.get("part")) as ScorePart;
+  const raw = String(formData.get("points") ?? "").trim();
+  const hcpRaw = String(formData.get("hcp") ?? "").replace(",", ".").trim();
+  const hcp = hcpRaw === "" ? null : Number(hcpRaw);
+
+  if (raw === "") {
+    const { error } = await supabase
+      .from("scores")
+      .delete()
+      .eq("round_id", roundId)
+      .eq("member_id", member.id)
+      .eq("part", part);
+    if (error) throw new Error(error.message);
+  } else {
+    const points = Number(raw);
+    if (!Number.isInteger(points) || points < 0 || points > 80) throw new Error("Invalid points");
+    const { error } = await supabase
+      .from("scores")
+      .upsert(
+        { round_id: roundId, member_id: member.id, part, points, hcp },
+        { onConflict: "round_id,member_id,part" },
+      );
+    if (error) throw new Error(error.message);
+  }
+  if (hcp !== null && !Number.isNaN(hcp)) {
+    await supabase.from("members").update({ hcp }).eq("id", member.id);
+  }
+  refresh();
+}
+
+export async function saveProfile(formData: FormData) {
+  const { supabase, member } = await getMemberSession();
+  const language = formData.get("language") === "sv" ? "sv" : "en";
+  const name = String(formData.get("full_name") ?? "").trim();
+  const hcpRaw = String(formData.get("hcp") ?? "").replace(",", ".").trim();
+  const { error } = await supabase
+    .from("members")
+    .update({
+      language,
+      full_name: name || member.full_name,
+      hcp: hcpRaw === "" ? null : Number(hcpRaw),
+    })
+    .eq("id", member.id);
+  if (error) throw new Error(error.message);
+  (await cookies()).set(LOCALE_COOKIE, language, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  refresh();
+}
+
+export async function logout() {
+  const { supabase } = await getSession();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
