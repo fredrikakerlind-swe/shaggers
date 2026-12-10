@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Sign-up, scores and leaderboard for the Shaggers golf society",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f5f4",
+    background_color: "#ffffff",
     theme_color: "#166534",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
