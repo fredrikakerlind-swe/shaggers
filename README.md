@@ -84,6 +84,8 @@ npx supabase db push        # kör alla nya migreringar
 3. Under **Environment Variables** lägger du in två värden. Du hittar dem i Supabase under **Connect** längst upp, eller under **Project Settings → API Keys**:
    - `NEXT_PUBLIC_SUPABASE_URL`, till exempel `https://abcd1234.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, nyckeln som börjar med `sb_publishable_`. Den äldre *anon*-nyckeln fungerar också.
+
+   Har du kopplat Supabase via Vercels integration (**Storage** eller **Integrations → Supabase**) skapas variablerna automatiskt, bland annat `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_ANON_KEY`. De visas med **Manage Connection** och kan inte ändras för hand. Appen läser båda namnen, så du behöver inte lägga till något själv.
 4. Klicka på **Deploy**. Efter ungefär en minut får du en adress, till exempel `https://shaggers.vercel.app`. Byt namn på projektet under Settings om du vill ha en annan adress.
 5. Gå tillbaka till Supabase och fyll i adressen som *Site URL* (se steg 3).
 
