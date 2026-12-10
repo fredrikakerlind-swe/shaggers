@@ -7,3 +7,14 @@
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/* No double-tap zoom, and no iPhone zoom when tapping a form field (needs >= 16px text) */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
