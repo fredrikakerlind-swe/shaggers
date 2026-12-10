@@ -221,3 +221,59 @@ select tests.expect_count('other members see confirmed scores', 'select * from s
 select tests.expect_count('leaderboard: Anna 21 (22-1) + 17 = 38 in 2026, team 19 → 57',
   $q$select * from season_leaderboard where full_name = 'Anna Andersson' and total_points = 57$q$, 1);
 commit;
+
+-- =====================================================================
+-- Admin helpers
+-- =====================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-0000000000b2';
+select tests.expect_fail('member cannot create a season',
+  $q$select create_season_from((select s2026 from t_ids), 2027)$q$);
+select tests.expect_fail('member cannot change the current season',
+  $q$select set_current_season('22222222-0000-0000-0000-000000000027')$q$);
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-0000000000a1';
+select tests.expect_ok('admin creates 2027 from 2026',
+  $q$select create_season_from((select s2026 from t_ids), 2027)$q$);
+select tests.expect_count('2027 has the same rounds, all on the same weekday',
+  $q$select * from rounds r join seasons s on s.id = r.season_id
+     where s.year = 2027 and extract(dow from r.play_date) in (0, 6)$q$, 28);
+select tests.expect_count('opener moved to Sunday 18 April 2027',
+  $q$select * from rounds where play_date = '2027-04-18' and title_en = 'Season opener'$q$, 1);
+select tests.expect_count('sign-up deadline Thursday 15 April 20:00',
+  $q$select * from rounds where play_date = '2027-04-18'
+     and signup_closes_at = '2027-04-15 20:00 Europe/Stockholm'::timestamptz$q$, 1);
+select tests.expect_ok('admin makes 2027 the current season',
+  $q$select set_current_season((select id from seasons where year = 2027))$q$);
+select tests.expect_count('only one current season',
+  $q$select * from seasons where is_current$q$, 1);
+commit;
+
+-- =====================================================================
+-- What the admin app does
+-- =====================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-0000000000a1';
+select tests.expect_ok('admin adds a member with a sponsor',
+  $q$with m as (insert into members (full_name, sponsor_id) values ('Nils Nilsson', '00000000-0000-0000-0000-0000000000a1') returning id)
+     insert into member_contacts (member_id, email) select id, 'nils@example.com' from m$q$);
+select tests.expect_ok('admin signs up a member after the deadline (late sign-up)',
+  $q$insert into signups (round_id, member_id, attending, is_late) select opener, '00000000-0000-0000-0000-0000000000c3', true, true from t_ids$q$);
+select tests.expect_count('...and it is marked as late', $q$select * from signups where is_late$q$, 1);
+select tests.expect_ok('admin verifies a payment the member never marked',
+  $q$insert into payments (member_id, season_id, round_id, kind, amount, verified_at)
+     select '00000000-0000-0000-0000-0000000000c3', s2026, opener, 'round', 150, now() from t_ids$q$);
+select tests.expect_ok('admin enters a confirmed score for a member',
+  $q$insert into scores (round_id, member_id, part, points, hcp, status)
+     select opener, '00000000-0000-0000-0000-0000000000c3', 'front9', 19, 22.0, 'confirmed' from t_ids$q$);
+select tests.expect_count('...confirmed by Peter',
+  $q$select * from scores where member_id = '00000000-0000-0000-0000-0000000000c3'
+     and confirmed_by = '00000000-0000-0000-0000-0000000000a1'$q$, 1);
+select tests.expect_ok('admin saves the member app address',
+  $q$update app_settings set member_app_url = 'https://shaggers.example'$q$);
+commit;

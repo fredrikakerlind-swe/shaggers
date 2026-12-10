@@ -56,9 +56,13 @@ Allt viktigt kontrolleras **i databasen** med Row Level Security, inte bara i ap
 Det enklaste är via webben:
 
 1. Öppna **SQL Editor** i Supabase.
-2. Öppna filen `supabase/migrations/20261210000000_initial_schema.sql` här på GitHub, kopiera allt, klistra in och klicka på **Run**.
-3. Gör likadant med `supabase/migrations/20261210000100_formats_and_2026_schedule.sql`.
-4. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
+2. Kör filerna i mappen `supabase/migrations/` **en i taget, i namnordning**: öppna filen här på GitHub, kopiera allt, klistra in i en ny flik och klicka på **Run**.
+   - `20261210000000_initial_schema.sql`: tabeller och säkerhetsregler
+   - `20261210000100_formats_and_2026_schedule.sql`: spelformer och 2026 års schema. Om Supabase varnar för RLS väljer du **Run and enable RLS**, eftersom varningen är ett falskt alarm.
+   - `20261211000000_admin_helpers.sql`: funktioner som adminappen använder
+
+   När en ny fil dyker upp i mappen senare kör du bara den nya filen.
+3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
 
 <details><summary>Alternativ för den som vill använda terminalen</summary>
 
@@ -74,7 +78,7 @@ npx supabase db push        # kör alla nya migreringar
 1. **Authentication → URL Configuration**
    - *Site URL*: appens adress, till exempel `https://shaggers.vercel.app` (fylls i efter steg 4).
    - *Redirect URLs*: lägg till `https://shaggers.vercel.app/**`, `https://shaggers-admin.vercel.app/**` och `http://localhost:3000/**`.
-2. **Authentication → Emails → Magic Link**: byt ämnesrad och innehåll mot det i `supabase/templates/magic_link.html`. Mallen visar både en länk och en kod. Koden behövs på iPhone när appen ligger på hemskärmen, eftersom länken då öppnas i Safari i stället för i appen.
+2. **Authentication → Emails → Magic Link**: byt ämnesrad och innehåll mot det i `supabase/templates/magic_link.html`. Mallen visar både en länk och en kod. Koden behövs på iPhone när appen ligger på hemskärmen, eftersom länken då öppnas i Safari i stället för i appen. Länken i mallen fungerar oavsett vilken webbläsare eller enhet mejlet öppnas på, vilket behövs när adminappen skickar inloggningsmejl till nya medlemmar. Mallen går bara att ändra om du har kopplat en egen e-posttjänst (punkt 3).
 3. Supabase egen e-posttjänst klarar bara några få mejl i timmen. Inför skarp drift med 35 medlemmar behöver du koppla en e-posttjänst, till exempel [Resend](https://resend.com) (gratis upp till 3 000 mejl i månaden), under **Authentication → Emails → SMTP Settings**.
 
 ### 4. Lägg ut appen på Vercel
@@ -170,6 +174,6 @@ adminappens adress får de inte läsa eller ändra något som kräver admin.
 ## Byggordning
 
 1. ✅ Databas och medlemsapp, första version
-2. ⏳ Adminapp, första version (schema, anmälningar, betalstatus, poäng)
+2. ✅ Adminapp, första version (säsonger, schema, anmälningar, betalstatus, poäng, medlemmar, inställningar)
 3. Lottning av bollar och startlistor
 4. Påminnelser (push och e-post), kassa och specialpriser
