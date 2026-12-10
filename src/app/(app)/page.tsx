@@ -11,8 +11,7 @@ import type { Round } from "@/lib/types";
 
 export default async function HomePage() {
   const { supabase, member, t, locale } = await getMemberSession();
-  const season = await getCurrentSeason();
-  const settings = await getSettings();
+  const [season, settings] = await Promise.all([getCurrentSeason(), getSettings()]);
   const firstName = member.full_name.split(" ")[0];
 
   if (!season) {
@@ -20,10 +19,12 @@ export default async function HomePage() {
   }
 
   const today = todayInSweden();
-  const { data } = await supabase.from("rounds").select(ROUND_SELECT).eq("season_id", season.id).order("play_date");
+  const [{ data }, { signups, payments, scores }] = await Promise.all([
+    supabase.from("rounds").select(ROUND_SELECT).eq("season_id", season.id).order("play_date"),
+    getMySeasonData(season.id),
+  ]);
   const rounds = (data ?? []) as Round[];
   const next = rounds.find((r) => r.play_date >= today && !r.cancelled);
-  const { signups, payments, scores } = await getMySeasonData(season.id);
 
   // The latest played round where I was signed up but have no score yet
   const toLog = [...rounds].reverse().find(

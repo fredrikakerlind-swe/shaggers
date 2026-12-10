@@ -10,9 +10,11 @@ export default async function SchedulePage() {
   const { supabase, t, locale } = await getMemberSession();
   const season = await getCurrentSeason();
   if (!season) return null;
-  const { data } = await supabase.from("rounds").select(ROUND_SELECT).eq("season_id", season.id).order("play_date");
+  const [{ data }, { signups }] = await Promise.all([
+    supabase.from("rounds").select(ROUND_SELECT).eq("season_id", season.id).order("play_date"),
+    getMySeasonData(season.id),
+  ]);
   const rounds = (data ?? []) as Round[];
-  const { signups } = await getMySeasonData(season.id);
   const today = todayInSweden();
 
   return (
