@@ -1,10 +1,12 @@
 import { Card } from "@/components/Card";
+import { PushToggle } from "@/components/PushToggle";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getMemberSession } from "@/lib/session";
 import { logout, saveProfile } from "../actions";
 
 export default async function ProfilePage() {
-  const { member, email, t } = await getMemberSession();
+  const { supabase, member, email, t } = await getMemberSession();
+  const { data: vapidKey } = await supabase.rpc("vapid_public_key");
   const input = "mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-base";
   return (
     <>
@@ -34,6 +36,7 @@ export default async function ProfilePage() {
           <SubmitButton className="w-full">{t.common.save}</SubmitButton>
         </form>
       </Card>
+      <PushToggle t={t.push} vapidKey={(vapidKey as string | null) ?? null} />
       <p className="rounded-xl bg-white/60 p-3 text-sm text-gray-700">📱 {t.profile.install}</p>
       <form action={logout}>
         <SubmitButton variant="secondary" className="w-full">{t.common.logout}</SubmitButton>

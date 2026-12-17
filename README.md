@@ -62,6 +62,7 @@ Det enklaste är via webben:
    - `20261211000000_admin_helpers.sql`: funktioner som adminappen använder
    - `20261217000000_keepalive.sql`: det dagliga anropet som håller databasen vaken (se *Databasen sover aldrig* nedan)
    - `20261218000000_startlists.sql`: lottning och startlistor (steg 3)
+   - `20261219000000_reminders_cash_prizes.sql`: påminnelser, kassa och hemliga specialpriser (steg 4)
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -216,6 +217,34 @@ Kör först `supabase/snippets/02_test_rounds.sql` igen om testomgångarna är b
 
 Lottningens egna tester finns i `supabase/tests/startlist_test.sql`. Kör den på samma sätt som säkerhetstesterna, men på en nyss återställd testdatabas.
 
+## Så testar du steg 4 (påminnelser, kassa, hemliga priser)
+
+**Så fungerar påminnelserna**
+- Var 15:e minut anropar databasen själv medlemsappen (`/api/jobs`) med en hemlig nyckel. Det görs med Supabase-tilläggen `pg_cron` och `pg_net`, som finns på gratisplanen. Medlemsappen frågar databasen vem som ska få vad. Den skickar en **notis** till varje telefon där medlemmen har slagit på notiser, och annars ett **mejl**.
+- Meddelanden: anmälningspåminnelse 1 och 2 (till dem som inte har svarat, som standard onsdag 18:00 och torsdag 17:00), Swish på speldagen 09:00 (till anmälda som inte har markerat betalt), årsavgiften (14 dagar innan sista dag, annars 15 mars), *startlistan är klar* och *startlistan är ändrad* (bara till spelarna i den boll som har ändrats). Alla tider ställs in i adminappen.
+- Allt som skickas loggas, så ingen får samma meddelande två gånger.
+- **Läget är AV från början.** Ingen medlem får något förrän du själv väljer *Alla medlemmar*. Läget *Bara admins* skickar bara till admins, alltså bara till dig.
+- Hemligheterna (nyckeln, pushnycklarna och mejllösenordet) ligger i tabellen `app_private`, som ingen app-användare kan läsa.
+
+**Kassa:** adminappen → *Avgifter* → *Kassaöversikt*. Där visas årsavgifter, varje omgångs pott och vinnare, grillkassan och utgifter.
+
+**Hemliga specialpriser:** adminappen → *Översikt* → *Specialpriser*. Sidan visar priserna och statistik per medlem: spelade rundor, bästa och sämsta 9, bästa 18, vinster med mera. Medlemsappen innehåller ingenting om dem, och databasen visar 0 rader för en medlem.
+
+**Testa**
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Kör migrationen `20261219000000_reminders_cash_prizes.sql` i SQL Editor. | *Success*. Om det står att `pg_cron` eller `pg_net` saknas: **Database → Extensions**, slå på båda och kör filen igen. |
+| 2 | Adminappen → *Inställningar* → *Påminnelser*. | *Status* visar att schemat var 15:e minut är igång. |
+| 3 | Fyll i *Mejl för påminnelser*: Gmail-adressen och samma applösenord som i Supabase SMTP. Spara. | *Lösenordet sparat* visas. |
+| 4 | Tryck på *Skicka ett test till mig*. | Ett mejl *Test från Shaggers* kommer, eftersom du inte har notiser än. |
+| 5 | Öppna medlemsappen **från hemskärmen** → *Profil* → *Slå på notiser* → *Tillåt*. Tryck sedan på *Skicka ett test till mig* i adminappen igen. | En notis visas på telefonen. När du trycker på den öppnas appen. Adminappen visar *(notis)*. |
+| 6 | Välj *Bara admins (test)* och spara. Publicera en startlista där du är med och vänta 5 till 20 minuter. | Notisen *Startlistan är klar* med din boll och tid. Flytta dig sedan till en annan boll. Inom 20 minuter kommer *Startlistan är ändrad*. |
+| 7 | *Senaste meddelanden* längst ner på sidan. | Allt som har skickats syns, med kanal. Misslyckade visas i rött med orsak. |
+| 8 | Logga in i medlemsappen som en vanlig medlem. | Det finns inga priser och ingen kassa någonstans. |
+
+Testerna finns i `supabase/tests/reminders_test.sql` (57 kontroller). Kör dem på en nyss återställd testdatabas.
+
 ## Hur adminappen kopplas till samma databas
 
 Adminappen (`shaggers-admin`) har ingen egen databas. Den läggs ut som ett
@@ -232,5 +261,5 @@ adminappens adress får de inte läsa eller ändra något som kräver admin.
 
 1. ✅ Databas och medlemsapp, första version
 2. ✅ Adminapp, första version (säsonger, schema, anmälningar, betalstatus, poäng, medlemmar, inställningar)
-3. Lottning av bollar och startlistor
-4. Påminnelser (push och e-post), kassa och specialpriser
+3. ✅ Lottning av bollar och startlistor
+4. ✅ Påminnelser (push och e-post), kassa och specialpriser

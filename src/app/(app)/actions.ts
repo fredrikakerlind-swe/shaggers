@@ -126,3 +126,20 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+// ---------------------------------------------------------------- push notifications
+/** Remember this device so reminders arrive as notifications. */
+export async function savePushSubscription(sub: { endpoint: string; keys: { p256dh: string; auth: string } }, userAgent: string) {
+  const { supabase } = await getMemberSession();
+  const { error } = await supabase.rpc("save_push_subscription", {
+    p_endpoint: sub.endpoint, p_p256dh: sub.keys.p256dh, p_auth: sub.keys.auth, p_user_agent: userAgent,
+  });
+  return { ok: !error };
+}
+
+/** Forget this device (notifications off). */
+export async function removePushSubscription(endpoint: string) {
+  const { supabase } = await getMemberSession();
+  const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  return { ok: !error };
+}

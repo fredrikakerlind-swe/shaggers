@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/install", "/api/keepalive"];
+const PUBLIC_PATHS = ["/login", "/auth", "/install", "/api/keepalive", "/api/jobs"];
 
 /** The login cookies Supabase uses (one or more parts: sb-<project>-auth-token, .0, .1 ...). */
 const AUTH_COOKIE = /^sb-.+-auth-token(\.\d+)?$/;

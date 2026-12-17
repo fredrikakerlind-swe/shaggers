@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { InstallBanner } from "@/components/InstallBanner";
+import { PushToggle } from "@/components/PushToggle";
 import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { SignupBox } from "@/components/SignupBox";
@@ -22,9 +23,10 @@ export default async function HomePage() {
   }
 
   const today = todayInSweden();
-  const [{ data }, { signups, payments, scores }] = await Promise.all([
+  const [{ data }, { signups, payments, scores }, { data: vapidKey }] = await Promise.all([
     supabase.from("rounds").select(ROUND_SELECT).eq("season_id", season.id).order("play_date"),
     getMySeasonData(season.id),
+    supabase.rpc("vapid_public_key"),
   ]);
   const rounds = (data ?? []) as Round[];
   const next = rounds.find((r) => r.play_date >= today && !r.cancelled);
@@ -48,6 +50,7 @@ export default async function HomePage() {
     <>
       <h1 className="text-2xl font-bold">{fmt(t.home.hello, { name: firstName })}</h1>
       <InstallBanner t={t.install} />
+      <PushToggle t={t.push} vapidKey={(vapidKey as string | null) ?? null} compact />
 
       {toLog && (
         <Link href={`/rounds/${toLog.id}#score`} className="block rounded-2xl bg-amber-100 p-4 ring-1 ring-amber-300">
