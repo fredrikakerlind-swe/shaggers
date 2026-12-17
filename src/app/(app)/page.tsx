@@ -4,6 +4,8 @@ import { InstallBanner } from "@/components/InstallBanner";
 import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { SignupBox } from "@/components/SignupBox";
+import { MyTeeTime } from "@/components/Startlist";
+import { STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
 import { fmt } from "@/lib/i18n";
 import { formatDate, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
 import { getMySeasonData } from "@/lib/queries";
@@ -36,6 +38,11 @@ export default async function HomePage() {
   const annual = payments.find((p) => p.kind === "annual") ?? null;
   const signup = next ? signups.find((s) => s.round_id === next.id) ?? null : null;
   const roundPayment = next ? payments.find((p) => p.round_id === next.id) ?? null : null;
+  // My tee time, once the start list is published
+  const startRows = next?.startlist_published_at && signup?.attending
+    ? (await supabase.from("startlist").select(STARTLIST_SELECT).eq("round_id", next.id)).data
+    : null;
+  const groups = next && startRows ? teeGroups(startRows as unknown as StartlistRow[], next, season) : null;
 
   return (
     <>
@@ -57,6 +64,7 @@ export default async function HomePage() {
               <RoundHeader round={next} season={season} t={t} locale={locale} />
               <span className="text-sm text-green-900 underline">{t.round.details} →</span>
             </Link>
+            {groups && <MyTeeTime groups={groups} myId={member.id} t={t} />}
             {next.kind === "competition" && <SignupBox round={next} signup={signup} t={t} locale={locale} />}
             {next.kind === "competition" && signup?.attending && (
               <div className="border-t pt-4">

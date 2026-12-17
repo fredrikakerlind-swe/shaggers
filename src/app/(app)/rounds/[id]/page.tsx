@@ -5,23 +5,28 @@ import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { ScoreBox } from "@/components/ScoreBox";
 import { SignupBox } from "@/components/SignupBox";
+import { MyTeeTime, Startlist } from "@/components/Startlist";
+import { STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
 import { fmt } from "@/lib/i18n";
 import { formatRules, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
 import { getMemberSession, getSettings, ROUND_SELECT } from "@/lib/session";
 import type { Payment, Round, Season, Signup } from "@/lib/types";
 
-export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
+export default async function RoundPage({ params, searchParams }: PageProps<"/rounds/[id]">) {
   const { id } = await params;
+  const { late } = await searchParams;
   const { supabase, member, t, locale } = await getMemberSession();
 
   const { data: round } = await supabase.from("rounds").select(ROUND_SELECT).eq("id", id).maybeSingle<Round>();
   if (!round) notFound();
-  const [{ data: season }, { data: signupRows }, { data: payment }, { data: scores }, settings] = await Promise.all([
+  const [{ data: season }, { data: signupRows }, { data: payment }, { data: scores }, settings, { data: startRows }] = await Promise.all([
     supabase.from("seasons").select("*").eq("id", round.season_id).single<Season>(),
     supabase.from("signups").select("member_id, attending, tee_preference, members(full_name)").eq("round_id", id),
     supabase.from("payments").select("*").eq("round_id", id).eq("member_id", member.id).maybeSingle<Payment>(),
     supabase.from("scores").select("part, points, penalty, hcp, status").eq("round_id", id).eq("member_id", member.id),
     getSettings(),
+    // Only returns rows once the admin has published the list (database rule)
+    supabase.from("startlist").select(STARTLIST_SELECT).eq("round_id", id),
   ]);
   if (!season) notFound();
 
@@ -32,6 +37,9 @@ export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
   const notes = locale === "sv" ? round.notes_sv : round.notes_en;
   const played = round.play_date <= todayInSweden();
   const competition = round.kind === "competition" && !round.cancelled;
+  const published = Boolean(round.startlist_published_at);
+  const groups = published ? teeGroups((startRows ?? []) as unknown as StartlistRow[], round, season) : [];
+  const lateMessage = late === "ok" ? t.startlist.lateOk : late === "full" ? t.startlist.lateFull : late === "too_late" ? t.startlist.lateTooLate : null;
 
   return (
     <>
@@ -52,7 +60,12 @@ export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
       </Card>
 
       {competition && (
-        <Card>
+        <Card className="space-y-3">
+          <div id="signup" className="scroll-mt-20" />
+          {lateMessage && (
+            <p className={`rounded-lg p-3 text-sm ${late === "ok" ? "bg-green-50 text-green-900" : "bg-amber-50"}`}>{lateMessage}</p>
+          )}
+          {published && mine?.attending && <MyTeeTime groups={groups} myId={member.id} t={t} />}
           <SignupBox round={round} signup={mine} t={t} locale={locale} />
         </Card>
       )}
@@ -83,7 +96,14 @@ export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
         </Card>
       )}
 
-      {competition && (
+      {competition && published && (
+        <Card>
+          <h3 className="mb-2 font-semibold">{t.startlist.title}</h3>
+          <Startlist groups={groups} myId={member.id} t={t} />
+        </Card>
+      )}
+
+      {competition && !published && (
         <Card>
           <h3 className="mb-2 font-semibold">{fmt(t.round.attending, { n: attending.length })}</h3>
           {attending.length ? (
@@ -91,6 +111,7 @@ export default async function RoundPage({ params }: PageProps<"/rounds/[id]">) {
           ) : (
             <p className="text-sm text-gray-500">{t.common.none}</p>
           )}
+          {!played && <p className="mt-2 text-sm text-gray-600">{t.startlist.notYet}</p>}
         </Card>
       )}
     </>

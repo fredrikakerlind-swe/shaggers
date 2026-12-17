@@ -61,6 +61,7 @@ Det enklaste är via webben:
    - `20261210000100_formats_and_2026_schedule.sql`: spelformer och 2026 års schema. Om Supabase varnar för RLS väljer du **Run and enable RLS**, eftersom varningen är ett falskt alarm.
    - `20261211000000_admin_helpers.sql`: funktioner som adminappen använder
    - `20261217000000_keepalive.sql`: det dagliga anropet som håller databasen vaken (se *Databasen sover aldrig* nedan)
+   - `20261218000000_startlists.sql`: lottning och startlistor (steg 3)
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -188,6 +189,32 @@ Supabase gratisplan pausar projektet efter ungefär en vecka utan aktivitet. Fö
 
 - **Kontrollera** att anropet går: kör `select * from keepalive;` i Supabase SQL Editor. `pinged_at` ska vara från det senaste dygnet och `ping_count` ska öka med 1 per dag. I Vercel syns jobbet under **Settings → Cron Jobs**, där du också kan trycka på **Run** för att testa.
 - **Valfritt skydd:** lägg in miljövariabeln `CRON_SECRET` (en lång slumpmässig text) i Vercel-projektet **shaggers**. Då skickar Vercel den automatiskt, och ingen annan kan anropa adressen. Utan variabeln fungerar anropet ändå. Det är ofarligt, eftersom det bara skriver en tidsstämpel.
+
+## Så testar du steg 3 (lottning och startlistor)
+
+**Så fungerar lottningen**
+- Fyrbollar så långt det går, resten trebollar. **Trebollarna går ut först.** Exempel: 14 spelare blir 3 + 3 + 4 + 4.
+- De som önskat **tidig start** hamnar i de första bollarna och de som önskat **sen start** i de sista.
+- Inom det **blandas** spelarna: lottningen väljer, bland 60 försök, det där spelarna har spelat minst med varandra tidigare under säsongen.
+- Lagspel (Greensome, Better Ball): varje boll delas i lag A och lag B. Blir det ett jämnt antal över blir det en tvåboll (ett lag) först.
+- Lottningen görs **automatiskt** tidigt på morgonen efter att anmälan har stängt, alltså fredag morgon. Den görs av samma dagliga anrop som håller databasen vaken. Admin kan också lotta själv.
+- Medlemmarna ser startlistan först när admin har **publicerat** den.
+- Efter anmälningsstoppet kan en medlem anmäla sig **sent** om någon boll har färre än 4 spelare. Medlemmen hamnar då direkt i den bollen.
+
+**Testa**
+
+Kör först `supabase/snippets/02_test_rounds.sql` igen om testomgångarna är borttagna. Ändra sedan anmälningsstoppet för den kommande testomgången i adminappen (*Ronder → omgången → Ändra*) till en tid som redan har passerat.
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Anmäl dig i medlemsappen innan du ändrar anmälningsstoppet. Lägg till några fler med *Anmäl en medlem* i adminappen, gärna någon med önskemål om tidig eller sen start. | Alla syns under *Anmälningar*. |
+| 2 | Adminappen: öppna omgången och tryck på *Startlista*, sedan på *Lotta*. | Bollar med starttider visas, trebollarna först. Tidiga önskemål ligger först och sena sist. Medlemsappen visar fortfarande ingen startlista. |
+| 3 | Flytta en spelare till en annan boll och tryck på *↑ Tidigare* på en boll. | Listan och starttiderna ändras. |
+| 4 | Tryck på *Publicera för medlemmarna*. | Medlemsappen visar *Din starttid* på *Hem* och hela startlistan på omgångens sida, med din boll markerad. |
+| 5 | Logga in i medlemsappen som någon som inte är anmäld och öppna omgången. | Rutan *Sen anmälan* visas. Den som anmäler sig hamnar direkt i en boll med plats. När alla bollar har 4 spelare visas *Tyvärr är alla bollar fulla*. |
+| 6 | Vercel → **shaggers → Settings → Cron Jobs → Run**. | Svaret visar `rounds_drawn`. Omgångar vars anmälan har stängt och som inte har lottats lottas då. |
+
+Lottningens egna tester finns i `supabase/tests/startlist_test.sql`. Kör den på samma sätt som säkerhetstesterna, men på en nyss återställd testdatabas.
 
 ## Hur adminappen kopplas till samma databas
 

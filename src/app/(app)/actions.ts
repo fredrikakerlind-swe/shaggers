@@ -29,6 +29,21 @@ export async function saveSignup(formData: FormData) {
   refresh();
 }
 
+/** Sign up after the deadline. The database decides if there is room. */
+export async function lateSignup(formData: FormData) {
+  const { supabase } = await getMemberSession();
+  const roundId = String(formData.get("round_id"));
+  const pref = String(formData.get("tee_preference") ?? "none");
+  const { error } = await supabase.rpc("late_signup", {
+    p_round: roundId,
+    p_pref: ["early", "late"].includes(pref) ? pref : "none",
+  });
+  refresh();
+  const outcome = !error ? "ok" : error.message === "full" ? "full" : error.message === "too_late" ? "too_late" : null;
+  if (!outcome) throw new Error(error!.message);
+  redirect(`/rounds/${roundId}?late=${outcome}#signup`);
+}
+
 export async function markPaid(formData: FormData) {
   const { supabase, member } = await getMemberSession();
   const kind = String(formData.get("kind")) as "round" | "annual";

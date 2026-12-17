@@ -1,8 +1,8 @@
-import { saveSignup } from "@/app/(app)/actions";
+import { lateSignup, saveSignup } from "@/app/(app)/actions";
 import { fmt } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n/en";
 import type { Locale } from "@/lib/i18n";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, todayInSweden } from "@/lib/format";
 import type { Round, Signup } from "@/lib/types";
 import { Badge } from "./Card";
 import { SubmitButton } from "./SubmitButton";
@@ -19,7 +19,24 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
     <Badge>{t.round.youAreOut}</Badge>
   );
 
+  const pref = signup?.tee_preference ?? "none";
+  const prefChoice = (
+    <fieldset>
+      <legend className="mb-1 text-sm text-gray-600">{t.round.preference}</legend>
+      <div className="grid grid-cols-3 gap-2 text-sm">
+        {(["none", "early", "late"] as const).map((p) => (
+          <label key={p} className="flex cursor-pointer items-center justify-center rounded-lg border border-gray-300 px-2 py-2 text-center has-[:checked]:border-green-800 has-[:checked]:bg-green-50 has-[:checked]:font-semibold">
+            <input type="radio" name="tee_preference" value={p} defaultChecked={pref === p} className="sr-only" />
+            {p === "none" ? t.round.prefNone : p === "early" ? t.round.prefEarly : t.round.prefLate}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   if (!open) {
+    // After the deadline: you may still join if there is room (checked by the database)
+    const lateOpen = !round.cancelled && !signup?.attending && round.play_date >= todayInSweden();
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -27,11 +44,19 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
           {status}
         </div>
         <p className="text-sm text-gray-600">{signup ? fmt(t.round.closed, { when }) : t.round.closedNoAnswer}</p>
+        {lateOpen && (
+          <form action={lateSignup} className="space-y-3 border-t pt-3">
+            <input type="hidden" name="round_id" value={round.id} />
+            <h3 className="font-semibold">{t.startlist.lateTitle}</h3>
+            <p className="text-sm text-gray-600">{t.startlist.lateBody}</p>
+            {prefChoice}
+            <SubmitButton className="w-full">{t.startlist.lateButton}</SubmitButton>
+          </form>
+        )}
       </div>
     );
   }
 
-  const pref = signup?.tee_preference ?? "none";
   return (
     <form action={saveSignup} className="space-y-3">
       <input type="hidden" name="round_id" value={round.id} />
@@ -39,17 +64,7 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
         <h3 className="font-semibold">{t.round.signupTitle}</h3>
         {status}
       </div>
-      <fieldset>
-        <legend className="mb-1 text-sm text-gray-600">{t.round.preference}</legend>
-        <div className="grid grid-cols-3 gap-2 text-sm">
-          {(["none", "early", "late"] as const).map((p) => (
-            <label key={p} className="flex cursor-pointer items-center justify-center rounded-lg border border-gray-300 px-2 py-2 text-center has-[:checked]:border-green-800 has-[:checked]:bg-green-50 has-[:checked]:font-semibold">
-              <input type="radio" name="tee_preference" value={p} defaultChecked={pref === p} className="sr-only" />
-              {p === "none" ? t.round.prefNone : p === "early" ? t.round.prefEarly : t.round.prefLate}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {prefChoice}
       <div className="grid grid-cols-2 gap-2">
         <SubmitButton name="attending" value="yes">{t.round.yes}</SubmitButton>
         <SubmitButton name="attending" value="no" variant="secondary">{t.round.no}</SubmitButton>
