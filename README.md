@@ -60,6 +60,7 @@ Det enklaste är via webben:
    - `20261210000000_initial_schema.sql`: tabeller och säkerhetsregler
    - `20261210000100_formats_and_2026_schedule.sql`: spelformer och 2026 års schema. Om Supabase varnar för RLS väljer du **Run and enable RLS**, eftersom varningen är ett falskt alarm.
    - `20261211000000_admin_helpers.sql`: funktioner som adminappen använder
+   - `20261217000000_keepalive.sql`: det dagliga anropet som håller databasen vaken (se *Databasen sover aldrig* nedan)
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -78,8 +79,13 @@ npx supabase db push        # kör alla nya migreringar
 1. **Authentication → URL Configuration**
    - *Site URL*: appens adress, till exempel `https://shaggers.vercel.app` (fylls i efter steg 4).
    - *Redirect URLs*: lägg till `https://shaggers.vercel.app/**`, `https://shaggers-admin.vercel.app/**` och `http://localhost:3000/**`.
-2. **Authentication → Emails → Magic Link**: byt ämnesrad och innehåll mot det i `supabase/templates/magic_link.html`. Mallen visar både en länk och en kod. Koden behövs på iPhone när appen ligger på hemskärmen, eftersom länken då öppnas i Safari i stället för i appen. Länken i mallen fungerar oavsett vilken webbläsare eller enhet mejlet öppnas på, vilket behövs när adminappen skickar inloggningsmejl till nya medlemmar. Mallen går bara att ändra om du har kopplat en egen e-posttjänst (punkt 3).
-3. Supabase egen e-posttjänst klarar bara några få mejl i timmen. Inför skarp drift med 35 medlemmar behöver du koppla en e-posttjänst, till exempel [Resend](https://resend.com) (gratis upp till 3 000 mejl i månaden), under **Authentication → Emails → SMTP Settings**.
+2. **Authentication → Sign In / Providers → Email**: sätt **Email OTP Length** till `6` och **Email OTP Expiration** till `3600` (1 timme). Spara.
+3. **Authentication → Emails**: byt ämnesrad och innehåll i **två** mallar mot det i `supabase/templates/magic_link.html`, med ämnesraden `Shaggers – your code / din kod`:
+   - **Magic Link**, som skickas varje gång en medlem loggar in.
+   - **Confirm signup**, som skickas **första gången** en medlem loggar in. Alla nya medlemmar får den här, så den måste också ändras.
+
+   Mallen innehåller bara en 6-siffrig kod, ingen länk. Medlemmen skriver in koden i appen, och på iPhone sker det i appen på hemskärmen, så att inloggningen hamnar där den ska. Tryck på **Save changes** och ladda om sidan för att kontrollera att ändringen sparades. Mallarna går bara att ändra om du har kopplat en egen e-posttjänst (punkt 4).
+4. Supabase egen e-posttjänst klarar bara några få mejl i timmen. Inför skarp drift med 35 medlemmar behöver du koppla en e-posttjänst, till exempel [Resend](https://resend.com) (gratis upp till 3 000 mejl i månaden), under **Authentication → Emails → SMTP Settings**.
 
 ### 4. Lägg ut appen på Vercel
 
@@ -121,8 +127,8 @@ söndags (Better Ball) och en om ungefär två veckor (Stableford).
 | # | Gör så här | Det här ska hända |
 |---|---|---|
 | 1 | Öppna appens adress på mobilen. | Inloggningssidan visas på svenska eller engelska, beroende på mobilens språk. |
-| 2 | Skriv din e-post och tryck på *Skicka inloggningslänk*. | Du får ett mejl med en länk och en kod. |
-| 3 | Tryck på länken, eller skriv in koden. | Du hamnar på *Hem*. |
+| 2 | Skriv din e-post och tryck på *Skicka kod*. | Du får ett mejl med en 6-siffrig kod, utan länk. |
+| 3 | Skriv in koden och tryck på *Logga in*. | Du hamnar på *Hem*. |
 | 4 | Logga in med en adress som inte finns på medlemslistan. | Sidan *Inte medlem än* visas, och inget annat syns. |
 | 5 | *Hem*: välj *Tidig start* och tryck på *Ja, jag är med*. | Det står *Du är anmäld · Tidig start*. Swishknappen visas. |
 | 6 | Tryck på *Betala 150 kr med Swish* på mobilen. | Swish öppnas med Peters nummer, 150 kr och meddelandet "Shaggers" följt av testomgångens datum, till exempel "Shaggers 20/12". **Avbryt i Swish** så att du inte betalar på riktigt. |
@@ -132,6 +138,17 @@ söndags (Better Ball) och en om ungefär två veckor (Stableford).
 | 10 | *Schema* | Alla omgångar visas med datum, spelform och starttid. Tryck på en omgång för att se reglerna. |
 | 11 | *Profil*: byt språk till English och spara. | Hela appen byter språk. |
 | 12 | Lägg appen på hemskärmen (iPhone: Dela → Lägg till på hemskärmen). | Appen öppnas i helskärm med Shaggers-ikonen. |
+
+### Hemskärmen och inloggningen på iPhone
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Ta bort Shaggers från hemskärmen om den finns där. Öppna appens adress i **Safari**. | En guide med bilder visar hur du lägger appen på hemskärmen, och att notiser kräver det. Inloggningsformuläret syns inte. |
+| 2 | Följ guiden. | Shaggers-ikonen ligger på hemskärmen. |
+| 3 | Öppna appen från hemskärmen. Skriv din e-post, tryck på *Skicka kod*, byt till Mail och skriv in koden. | Du hamnar på *Hem*. Banderollen *Lägg appen på hemskärmen* syns inte. |
+| 4 | Stäng appen helt och öppna den igen nästa dag. | Du är fortfarande inloggad. |
+| 5 | Öppna adressen i Safari, tryck på *Logga in i webbläsaren i stället* och logga in. | På *Hem* syns banderollen *Lägg appen på hemskärmen*. |
+| 6 | Öppna adressen i Gmail-appen eller Chrome på iPhone. | Guiden börjar med steget *Öppna sidan i Safari* och en knapp som kopierar adressen. |
 
 Bekräfta poängen så att de syns i *Min säsong* och *Topplista*. Adminappen
 gör det i steg 2. Till dess kan du göra det i SQL Editor:
@@ -144,7 +161,7 @@ Ta bort testdatan med `supabase/snippets/03_remove_test_rounds.sql`.
 
 ### Databasens säkerhetstester
 
-`supabase/tests/security_test.sql` innehåller cirka 50 kontroller, till
+`supabase/tests/security_test.sql` innehåller cirka 70 kontroller, till
 exempel att en medlem inte kan göra sig själv till admin eller verifiera sin
 egen betalning. Kör dem på en **lokal testdatabas**, aldrig i det skarpa
 projektet (de skapar testmedlemmar):
@@ -158,6 +175,19 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests
 Varje rad ska börja med `PASS`.
 
 ---
+
+## Inloggning som håller hela vintern
+
+- Inloggningen görs med en 6-siffrig kod som **kontrolleras på servern**. Servern sparar inloggningen i en kaka som lever i 400 dagar.
+- Safari raderar kakor som sidans egen JavaScript har skrivit efter 7 dagar utan besök, men inte kakor som servern sätter. Därför sätter servern om inloggningskakan vid varje besök (`src/lib/supabase/proxy.ts`).
+- Supabase låter inloggningen leva tills medlemmen loggar ut. Inställningarna *Time-box user sessions* och *Inactivity timeout* under **Authentication → Sessions** ska vara avstängda, och det är de som standard.
+
+## Databasen sover aldrig
+
+Supabase gratisplan pausar projektet efter ungefär en vecka utan aktivitet. För att det inte ska hända under lågsäsongen anropar Vercel `https://shaggers.vercel.app/api/keepalive` **en gång om dagen, året runt** (se `crons` i `vercel.json`). Anropet skriver en tidsstämpel i tabellen `keepalive`.
+
+- **Kontrollera** att anropet går: kör `select * from keepalive;` i Supabase SQL Editor. `pinged_at` ska vara från det senaste dygnet och `ping_count` ska öka med 1 per dag. I Vercel syns jobbet under **Settings → Cron Jobs**, där du också kan trycka på **Run** för att testa.
+- **Valfritt skydd:** lägg in miljövariabeln `CRON_SECRET` (en lång slumpmässig text) i Vercel-projektet **shaggers**. Då skickar Vercel den automatiskt, och ingen annan kan anropa adressen. Utan variabeln fungerar anropet ändå. Det är ofarligt, eftersom det bara skriver en tidsstämpel.
 
 ## Hur adminappen kopplas till samma databas
 

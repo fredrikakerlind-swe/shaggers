@@ -282,11 +282,16 @@
       //   "sender_name": "Admin"
       // },
 
-      // Login e-mail with both a link and a code (the code is needed when
-      // the app runs from the iPhone home screen).
+      // Login e-mail with a 6-digit code only (no link): the member types the
+      // code in the app on the home screen. "confirmation" is what Supabase
+      // sends the very first time someone logs in, "magic_link" every time after.
       "template": {
         "magic_link": {
-          "subject": "Shaggers login / inloggning",
+          "subject": "Shaggers – your code / din kod",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "confirmation": {
+          "subject": "Shaggers – your code / din kod",
           "content_path": "./supabase/templates/magic_link.html"
         }
       },

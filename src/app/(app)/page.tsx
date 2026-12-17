@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
+import { InstallBanner } from "@/components/InstallBanner";
 import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { SignupBox } from "@/components/SignupBox";
@@ -39,6 +40,7 @@ export default async function HomePage() {
   return (
     <>
       <h1 className="text-2xl font-bold">{fmt(t.home.hello, { name: firstName })}</h1>
+      <InstallBanner t={t.install} />
 
       {toLog && (
         <Link href={`/rounds/${toLog.id}#score`} className="block rounded-2xl bg-amber-100 p-4 ring-1 ring-amber-300">

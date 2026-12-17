@@ -277,3 +277,20 @@ select tests.expect_count('...confirmed by Peter',
 select tests.expect_ok('admin saves the member app address',
   $q$update app_settings set member_app_url = 'https://shaggers.example'$q$);
 commit;
+
+-- =====================================================================
+-- Keep-alive (the daily scheduled call)
+-- =====================================================================
+begin;
+set local role anon;
+select tests.expect_ok   ('not logged in: the daily keep-alive call works', 'select public.keepalive()');
+select tests.expect_fail ('not logged in: cannot read the keep-alive table', 'select * from keepalive');
+select tests.expect_fail ('not logged in: cannot write the keep-alive table', 'update keepalive set ping_count = 0');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-0000000000b2';
+select tests.expect_count('member cannot read the keep-alive table', 'select * from keepalive', 0);
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-0000000000a1';
+select tests.expect_count('admin can read the keep-alive table', 'select * from keepalive', 1);
+commit;
