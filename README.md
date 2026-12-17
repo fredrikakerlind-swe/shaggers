@@ -63,6 +63,7 @@ Det enklaste är via webben:
    - `20261217000000_keepalive.sql`: det dagliga anropet som håller databasen vaken (se *Databasen sover aldrig* nedan)
    - `20261218000000_startlists.sql`: lottning och startlistor (steg 3)
    - `20261219000000_reminders_cash_prizes.sql`: påminnelser, kassa och hemliga specialpriser (steg 4)
+   - `20261220000000_fix_where_clause.sql`: rättelse till steg 4 (sparande av mejlinställningar)
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.

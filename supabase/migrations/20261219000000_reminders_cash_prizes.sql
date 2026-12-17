@@ -247,7 +247,7 @@ declare
   s  public.app_settings;
 begin
   perform public.check_job_key(p_key);
-  update public.app_private set last_run_at = now();
+  update public.app_private set last_run_at = now() where id;
   select * into s from public.app_settings where id;
   if s.reminders_mode = 'off' then
     return;
@@ -425,7 +425,8 @@ begin
          smtp_port = coalesce(p_port, 465),
          smtp_user = nullif(trim(p_user), ''),
          smtp_pass = coalesce(nullif(replace(p_pass, ' ', ''), ''), smtp_pass),
-         smtp_from = nullif(trim(p_from), '');
+         smtp_from = nullif(trim(p_from), '')
+   where id;
 end;
 $$;
 
