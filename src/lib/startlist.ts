@@ -7,7 +7,7 @@ export type StartlistRow = {
   group_no: number;
   position: number;
   team: "A" | "B" | null;
-  members?: { full_name: string } | null;
+  members?: { full_name: string; is_guest?: boolean } | null;
 };
 
 export type TeeGroup<R extends StartlistRow = StartlistRow> = {
@@ -43,4 +43,9 @@ export function teeGroups<R extends StartlistRow>(rows: R[], round: Round, seaso
   }));
 }
 
-export const STARTLIST_SELECT = "member_id, group_no, position, team, members(full_name)";
+export const STARTLIST_SELECT = "member_id, group_no, position, team, members(full_name, is_guest)";
+
+/** Adds "(guest)" after the name of guest players (they play for the pot only). */
+export function labelGuests<R extends { members?: { full_name: string; is_guest?: boolean } | null }>(rows: R[], label: string): R[] {
+  return rows.map((r) => (r.members?.is_guest ? { ...r, members: { ...r.members, full_name: `${r.members.full_name} (${label})` } } : r));
+}

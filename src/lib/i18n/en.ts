@@ -54,6 +54,7 @@ export const en = {
     body: "You are logged in as {email}, but this address is not on the Shaggers member list. Ask Peter to add you, then log in again.",
   },
   common: {
+    guest: "guest",
     save: "Save", saved: "Saved", cancel: "Cancel", logout: "Log out", back: "Back",
     points: "points", pts: "pts", hcp: "Hcp", kr: "SEK", none: "None yet", delete: "Delete",
     holes: "{n} holes", start: "Start {time}", cancelled: "Cancelled",
@@ -67,6 +68,11 @@ export const en = {
     lastRoundBody: "How did it go on {date}?",
   },
   round: {
+    cancelTitle: "Can't make it after all? Cancel",
+    cancelBody: "Sign-up has closed, so this counts as a late cancellation. You are taken off the start list and Peter gets a notification so he can rebalance the balls.",
+    cancelButton: "Cancel my place",
+    cancelOk: "Your cancellation is registered. Peter has been notified.",
+    cancelTooLate: "The round has already started – contact Peter directly.",
     format: "Format", rules: "Rules", team: "Team format",
     teamSize: "Teams of {n}", doublePoints: "Double points for net birdie or better",
     signupTitle: "Are you playing?",

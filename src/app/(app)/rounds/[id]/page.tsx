@@ -9,7 +9,7 @@ import { dayResults, type ResultScore } from "@/lib/results";
 import { SignupBox } from "@/components/SignupBox";
 import { GreenJacket, jacketsByMember } from "@/components/GreenJacket";
 import { MyTeeTime, Startlist } from "@/components/Startlist";
-import { STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
+import { labelGuests, STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
 import { fmt } from "@/lib/i18n";
 import { formatRules, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
 import { getMemberSession, getGreenJackets, getSettings, ROUND_SELECT } from "@/lib/session";
@@ -24,7 +24,7 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
   if (!round) notFound();
   const [{ data: season }, { data: signupRows }, { data: payment }, { data: scores }, settings, { data: startRows }] = await Promise.all([
     supabase.from("seasons").select("*").eq("id", round.season_id).single<Season>(),
-    supabase.from("signups").select("member_id, attending, tee_preference, members(full_name)").eq("round_id", id),
+    supabase.from("signups").select("member_id, attending, tee_preference, members(full_name, is_guest)").eq("round_id", id),
     supabase.from("payments").select("*").eq("round_id", id).eq("member_id", member.id).maybeSingle<Payment>(),
     supabase.from("scores").select("part, points, penalty, hcp, status").eq("round_id", id).eq("member_id", member.id),
     getSettings(),
@@ -33,7 +33,7 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
   ]);
   if (!season) notFound();
 
-  const all = (signupRows ?? []) as unknown as (Signup & { members: { full_name: string } | null })[];
+  const all = labelGuests((signupRows ?? []) as unknown as (Signup & { members: { full_name: string; is_guest?: boolean } | null })[], t.common.guest);
   const mine = all.find((s) => s.member_id === member.id) ?? null;
   const attending = all.filter((s) => s.attending)
     .map((s) => ({ id: s.member_id, name: s.members?.full_name ?? "?" }))
@@ -44,25 +44,26 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
   const played = round.play_date <= todayInSweden();
   const competition = round.kind === "competition" && !round.cancelled;
   const published = Boolean(round.startlist_published_at);
-  const groups = published ? teeGroups((startRows ?? []) as unknown as StartlistRow[], round, season) : [];
+  const groups = published ? teeGroups(labelGuests((startRows ?? []) as unknown as StartlistRow[], t.common.guest), round, season) : [];
   const [{ data: flightRows }, { data: resultRows }] = await Promise.all([
     published && played
       ? supabase.rpc("flight_scores", { p_round: id })
       : Promise.resolve({ data: [] }),
     round.results_published_at
-      ? supabase.from("scores").select("member_id, part, points, penalty, net_points, hcp, members!scores_member_id_fkey(full_name)")
+      ? supabase.from("scores").select("member_id, part, points, penalty, net_points, hcp, members!scores_member_id_fkey(full_name, is_guest)")
           .eq("round_id", id).eq("status", "confirmed")
       : Promise.resolve({ data: [] }),
   ]);
   const flight = (flightRows ?? []) as FlightPlayer[];
   const sl = (startRows ?? []) as unknown as StartlistRow[];
   const results = round.results_published_at
-    ? dayResults(round, (resultRows ?? []) as unknown as ResultScore[], (mid) => {
+    ? dayResults(round, labelGuests((resultRows ?? []) as unknown as ResultScore[], t.common.guest), (mid) => {
         const r = sl.find((x) => x.member_id === mid);
         return r?.team ? `${r.group_no}${r.team}` : null;
       })
     : [];
-  const lateMessage = late === "ok" ? t.startlist.lateOk : late === "full" ? t.startlist.lateFull : late === "too_late" ? t.startlist.lateTooLate : null;
+  const lateMessage = late === "ok" ? t.startlist.lateOk : late === "full" ? t.startlist.lateFull : late === "too_late" ? t.startlist.lateTooLate
+    : late === "cancelled" ? t.round.cancelOk : late === "cancel_too_late" ? t.round.cancelTooLate : null;
 
   return (
     <>

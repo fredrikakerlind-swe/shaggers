@@ -8,7 +8,7 @@ export type ResultScore = {
   penalty: number;
   net_points: number;
   hcp: number | null;
-  members?: { full_name: string } | null;
+  members?: { full_name: string; is_guest?: boolean } | null;
 };
 
 export type ResultLine = {

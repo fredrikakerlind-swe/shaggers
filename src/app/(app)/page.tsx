@@ -6,7 +6,7 @@ import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { SignupBox } from "@/components/SignupBox";
 import { MyTeeTime } from "@/components/Startlist";
-import { STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
+import { labelGuests, STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
 import { fmt } from "@/lib/i18n";
 import { formatDate, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
 import { getMySeasonData } from "@/lib/queries";
@@ -44,7 +44,7 @@ export default async function HomePage() {
   const startRows = next?.startlist_published_at && signup?.attending
     ? (await supabase.from("startlist").select(STARTLIST_SELECT).eq("round_id", next.id)).data
     : null;
-  const groups = next && startRows ? teeGroups(startRows as unknown as StartlistRow[], next, season) : null;
+  const groups = next && startRows ? teeGroups(labelGuests(startRows as unknown as StartlistRow[], t.common.guest), next, season) : null;
 
   return (
     <>

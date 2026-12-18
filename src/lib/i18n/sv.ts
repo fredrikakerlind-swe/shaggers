@@ -55,6 +55,7 @@ export const sv: Dict = {
     body: "Du är inloggad som {email}, men adressen finns inte på Shaggers medlemslista. Be Peter lägga till dig och logga sedan in igen.",
   },
   common: {
+    guest: "gäst",
     save: "Spara", saved: "Sparat", cancel: "Avbryt", logout: "Logga ut", back: "Tillbaka",
     points: "poäng", pts: "p", hcp: "Hcp", kr: "kr", none: "Inga än", delete: "Ta bort",
     holes: "{n} hål", start: "Start {time}", cancelled: "Inställd",
@@ -68,6 +69,11 @@ export const sv: Dict = {
     lastRoundBody: "Hur gick det {date}?",
   },
   round: {
+    cancelTitle: "Kan du inte komma ändå? Lämna återbud",
+    cancelBody: "Anmälan har stängt, så det här räknas som sent återbud. Du tas bort från startlistan och Peter får en notis så att han kan balansera om bollarna.",
+    cancelButton: "Lämna återbud",
+    cancelOk: "Ditt återbud är registrerat. Peter har fått en notis.",
+    cancelTooLate: "Rundan har redan startat – hör av dig direkt till Peter.",
     format: "Spelform", rules: "Regler", team: "Lagform",
     teamSize: "Lag om {n}", doublePoints: "Dubbla poäng för netto birdie eller bättre",
     signupTitle: "Spelar du?",

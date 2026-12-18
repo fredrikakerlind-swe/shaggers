@@ -1,4 +1,4 @@
-import { lateSignup, saveSignup } from "@/app/(app)/actions";
+import { lateCancel, lateSignup, saveSignup } from "@/app/(app)/actions";
 import { fmt } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n/en";
 import type { Locale } from "@/lib/i18n";
@@ -37,6 +37,8 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
   if (!open) {
     // After the deadline: you may still join if there is room (checked by the database)
     const lateOpen = !round.cancelled && !signup?.attending && round.play_date >= todayInSweden();
+    // Signed up but can't come after all: a late cancellation (Peter is told)
+    const cancelOpen = !round.cancelled && Boolean(signup?.attending) && round.play_date >= todayInSweden();
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -52,6 +54,16 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
             {prefChoice}
             <SubmitButton className="w-full">{t.startlist.lateButton}</SubmitButton>
           </form>
+        )}
+        {cancelOpen && (
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer text-sm font-medium text-red-700">{t.round.cancelTitle}</summary>
+            <form action={lateCancel} className="mt-2 space-y-2">
+              <input type="hidden" name="round_id" value={round.id} />
+              <p className="text-sm text-gray-600">{t.round.cancelBody}</p>
+              <SubmitButton variant="secondary" className="w-full !border-red-700 !text-red-700">{t.round.cancelButton}</SubmitButton>
+            </form>
+          </details>
         )}
       </div>
     );

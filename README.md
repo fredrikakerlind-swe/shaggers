@@ -67,6 +67,7 @@ Det enklaste är via webben:
    - `20261221000000_green_jackets.sql`: Green Jacket-vinnarna 2020–2026 (kavajen vid namnet)
    - `20261222000000_peters_prizes.sql`: Peters fem specialpriser och statistiken till dem
    - `20261223000000_flight_scores_results.sql`: bollen registrerar poängen, Peter publicerar, WhatsApp-utkast, Unassisted och Most Improved i procent
+   - `20261224000000_guests_late_cancel.sql`: gästspelare, sena återbud och ombalansering av bollarna
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -273,6 +274,28 @@ Testerna finns i `supabase/tests/reminders_test.sql` (57 kontroller). Kör dem p
 | 7 | Rensa testet: adminappen → omgången → *Ta tillbaka publiceringen*, och ta bort testpoängen. | |
 
 Testerna finns i `supabase/tests/flight_scores_test.sql` (55 kontroller).
+
+---
+
+## Så testar du gäster, sena återbud och ombalansering
+
+**Så fungerar det**
+- **Gäster** läggs till av Peter i adminappen → omgången → *Gästspelare*: skriv ett namn (och gärna HCP), eller välj en tidigare gäst. En gäst sparas som en *inaktiv* person med märket gäst. Gäster syns aldrig bland medlemmarna, får inga notiser och räknas aldrig till Green Jacket eller specialpriserna, men kan vinna dagen och potten. Lägger Peter till gästen efter lottningen hamnar gästen direkt i en boll med plats.
+- **Sent återbud**: efter att anmälan har stängt ser en anmäld medlem *Kan du inte komma ändå? Lämna återbud* (fram till första start). Medlemmen tas bort från startlistan, märks *sent återbud*, och admin får en notis (när påminnelser är på).
+- **Trebollarna först**: när någon läggs till efter lottningen hamnar spelaren i den *sista* trebollen (3,3,3 → 3,3,4), så trebollarna fortfarande går ut först. Om bollarna inte längre stämmer med antalet spelare (t.ex. 2,3,4 efter två återbud) visar startlistan i adminappen en varning och knappen **Balansera om bollarna**. Den flyttar så få spelare som möjligt, lägger de minsta bollarna först och jämnar ut lagen i lagspel.
+- Tar Peter bort någon med ✕ i adminappen blir det ingen notis (han vet redan om det).
+
+**Testa**
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Kör `20261224000000_guests_late_cancel.sql` i SQL Editor. | *Success* |
+| 2 | Adminappen → en kommande omgång → *Gästspelare*: skriv *Testgäst* och tryck *Lägg till gästen*. | *Testgäst (gäst)* står bland anmälningarna. Under *Medlemmar* syns gästen inte. |
+| 3 | *Startlista* → lotta. | Gästen har en boll, trebollarna står först. |
+| 4 | Ta bort två spelare ur samma boll med ✕ på omgången. | Startlistan visar varningen och *Balansera om bollarna*. Tryck: bollarna blir rätt igen. |
+| 5 | Rensa: ta bort gästen och testanmälningarna (ett SQL-kommando finns i chatten). | |
+
+Testerna finns i `supabase/tests/guests_test.sql` (40 kontroller).
 
 ## Hur adminappen kopplas till samma databas
 

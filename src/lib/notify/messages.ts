@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 
 /** One message the database says is due (a row from jobs_due). */
 export type DueMessage = {
-  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "score_check" | "results" | "test";
+  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "score_check" | "results" | "late_cancel" | "test";
   ref: string;
   round_id: string | null;
   member_id: string;
@@ -69,6 +69,10 @@ export function messageText(m: DueMessage, swishNumber: string | null): Text {
       return sv
         ? { title: "Resultatet är klart 🏆", body: m.extra ? `${round}: ${m.extra} vann med ${m.amount} poäng. Se hela listan och Green Jacket-racet.` : `${round}: se hela resultatlistan i appen.`, url: roundUrl }
         : { title: "The results are in 🏆", body: m.extra ? `${round}: ${m.extra} won with ${m.amount} points. See the full list and the Green Jacket race.` : `${round}: see the full results in the app.`, url: roundUrl };
+    case "late_cancel":
+      return sv
+        ? { title: "Sent återbud", body: `${m.extra} har lämnat återbud till ${round}. Kolla startlistan och balansera om bollarna.`, url: `${roundUrl}` }
+        : { title: "Late cancellation", body: `${m.extra} has cancelled for ${round}. Check the start list and rebalance the balls.`, url: `${roundUrl}` };
     case "test":
       return sv
         ? { title: "Test från Shaggers", body: "Det fungerar! Så här ser en påminnelse ut.", url: "/" }
