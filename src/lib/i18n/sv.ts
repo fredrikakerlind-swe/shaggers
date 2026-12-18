@@ -29,10 +29,11 @@ export const sv: Dict = {
     openSafari: "Det fungerar bara i appen Safari, inte inuti Gmail eller någon annan app. Öppna Safari och gå till:",
     copy: "Kopiera adressen",
     copied: "Kopierad!",
-    iosMenu: "Tryck på knappen ••• bredvid adressfältet längst ner på skärmen.",
-    iosMenuHint: "Äldre iPhone (iOS 18 eller tidigare)? Tryck i stället på Dela-knappen (en fyrkant med en pil) och gå direkt till steg 3.",
-    iosShare: "Tryck på \"{label}\".",
-    iosAdd: "Scrolla ner (eller tryck på \"Visa mer\") och tryck på \"{label}\".",
+    iosMenu: "Tryck på menyknappen ≡ till vänster i adressfältet längst ner på skärmen.",
+    iosMenuHint: "Ingen ≡? Tryck i stället på ••• bredvid adressfältet. Äldre iPhone (iOS 18 eller tidigare): tryck på Dela-knappen (en fyrkant med en pil) och gå direkt till steg 3.",
+    iosShare: "Tryck på \"{label}\" högst upp i menyn.",
+    iosMore: "Tryck på \"{label}\" (den runda knappen med en pil nedåt).",
+    iosAdd: "Tryck på \"{label}\" längst ner i listan.",
     iosConfirm: "Kontrollera att \"{webApp}\" är på och tryck på \"{add}\".",
     iosDone: "Öppna Shaggers från hemskärmen och logga in med koden från mejlet.",
     androidButton: "Installera appen",
@@ -45,6 +46,8 @@ export const sv: Dict = {
     ui: {
       share: "Dela", addToHome: "Lägg till på hemskärmen", add: "Lägg till", cancel: "Avbryt", openAsWebApp: "Öppna som webbapp",
       copy: "Kopiera", bookmark: "Lägg till bokmärke", androidAdd: "Lägg till på startskärmen", androidInstall: "Installera",
+      viewMore: "Visa mer", print: "Skriv ut", readingList: "Lägg till i läslistan", bookmarkIn: "Lägg till bokmärke i…",
+      favorites: "Lägg till i favoriter", findOnPage: "Sök på sidan", pageZoom: "Sidzoom",
     },
   },
   notMember: {
@@ -150,7 +153,7 @@ export const sv: Dict = {
   profile: {
     title: "Profil", name: "Namn", language: "Språk", hcp: "Handicap",
     english: "English", swedish: "Svenska", email: "E-post",
-    install: "Tips: lägg appen på hemskärmen. iPhone: ••• bredvid adressfältet → Dela → Lägg till på hemskärmen. Android: meny ⋮ → Installera app.",
+    install: "Tips: lägg appen på hemskärmen. iPhone: ≡ i adressfältet → Dela → Visa mer → Lägg till på hemskärmen. Android: meny ⋮ → Installera app.",
   },
   errors: { generic: "Något gick fel: {msg}" },
 };

@@ -27,10 +27,11 @@ export const en = {
     openSafari: "This only works in the Safari app, not inside Gmail or another app. Open Safari and go to:",
     copy: "Copy address",
     copied: "Copied!",
-    iosMenu: "Tap the ••• button next to the address bar at the bottom of the screen.",
-    iosMenuHint: "Older iPhone (iOS 18 or earlier)? Tap the Share button (a square with an arrow) instead and go straight to step 3.",
-    iosShare: "Tap \"{label}\".",
-    iosAdd: "Scroll down (or tap \"View More\") and tap \"{label}\".",
+    iosMenu: "Tap the menu button ≡ at the left of the address bar at the bottom of the screen.",
+    iosMenuHint: "No ≡? Tap ••• next to the address bar instead. Older iPhone (iOS 18 or earlier): tap the Share button (a square with an arrow) and go straight to step 3.",
+    iosShare: "Tap \"{label}\" at the top of the menu.",
+    iosMore: "Tap \"{label}\" (the round button with an arrow pointing down).",
+    iosAdd: "Tap \"{label}\" at the bottom of the list.",
     iosConfirm: "Check that \"{webApp}\" is on, then tap \"{add}\".",
     iosDone: "Open Shaggers from your home screen and log in with the code from the e-mail.",
     androidButton: "Install the app",
@@ -44,6 +45,8 @@ export const en = {
     ui: {
       share: "Share", addToHome: "Add to Home Screen", add: "Add", cancel: "Cancel", openAsWebApp: "Open as Web App",
       copy: "Copy", bookmark: "Add Bookmark", androidAdd: "Add to Home screen", androidInstall: "Install",
+      viewMore: "View More", print: "Print", readingList: "Add to Reading List", bookmarkIn: "Add Bookmark to…",
+      favorites: "Add to Favorites", findOnPage: "Find on Page", pageZoom: "Page Zoom",
     },
   },
   notMember: {
@@ -149,7 +152,7 @@ export const en = {
   profile: {
     title: "Profile", name: "Name", language: "Language", hcp: "Handicap",
     english: "English", swedish: "Svenska", email: "E-mail",
-    install: "Tip: put the app on your home screen. iPhone: ••• next to the address bar → Share → Add to Home Screen. Android: menu ⋮ → Install app.",
+    install: "Tip: put the app on your home screen. iPhone: ≡ in the address bar → Share → View More → Add to Home Screen. Android: menu ⋮ → Install app.",
   },
   errors: { generic: "Something went wrong: {msg}" },
 };
