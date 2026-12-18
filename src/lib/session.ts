@@ -58,4 +58,11 @@ export const getSettings = cache(async () => {
   return data ?? { swish_number: null, swish_payee_name: null };
 });
 
+/** All Green Jacket winners, newest first. */
+export const getGreenJackets = cache(async () => {
+  const { supabase } = await getSession();
+  const { data } = await supabase.from("green_jackets").select("year, member_id, winner_name").order("year", { ascending: false });
+  return (data ?? []) as { year: number; member_id: string | null; winner_name: string }[];
+});
+
 export const ROUND_SELECT = "*, game_formats(*)";

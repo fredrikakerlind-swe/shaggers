@@ -1,9 +1,10 @@
+import { GreenJacket } from "@/components/GreenJacket";
 import { fmt } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n/en";
 import type { StartlistRow, TeeGroup } from "@/lib/startlist";
 
 /** The whole published start list, with my own ball highlighted. */
-export function Startlist({ groups, myId, t }: { groups: TeeGroup<StartlistRow>[]; myId: string; t: Dict }) {
+export function Startlist({ groups, myId, t, jackets }: { groups: TeeGroup<StartlistRow>[]; myId: string; t: Dict; jackets?: Map<string, number[]> }) {
   return (
     <ol className="space-y-2">
       {groups.map((g) => {
@@ -18,6 +19,7 @@ export function Startlist({ groups, myId, t }: { groups: TeeGroup<StartlistRow>[
               {g.players.map((p) => (
                 <li key={p.member_id} className={p.member_id === myId ? "font-semibold" : ""}>
                   {p.members?.full_name ?? "?"}
+                  <GreenJacket years={jackets?.get(p.member_id)} />
                   {p.team && <span className="ml-1 text-sm text-gray-600">({fmt(t.startlist.team, { t: p.team })})</span>}
                 </li>
               ))}

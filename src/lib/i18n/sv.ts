@@ -126,6 +126,7 @@ export const sv: Dict = {
   },
   board: {
     title: "Topplista {year}", subtitle: "Green Jacket – summan av de {n} bästa 9-hålsscorerna",
+    honours: "Green Jacket-vinnare", jacket: "Green Jacket",
     rank: "#", player: "Spelare", total: "Summa", scores: "Scores", empty: "Inga bekräftade scores än.",
   },
   push: {

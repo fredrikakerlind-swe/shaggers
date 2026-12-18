@@ -125,6 +125,7 @@ export const en = {
   },
   board: {
     title: "Leaderboard {year}", subtitle: "Green Jacket – sum of the {n} best 9-hole scores",
+    honours: "Green Jacket winners", jacket: "Green Jacket",
     rank: "#", player: "Player", total: "Total", scores: "Scores", empty: "No confirmed scores yet.",
   },
   push: {

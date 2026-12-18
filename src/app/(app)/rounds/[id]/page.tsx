@@ -5,11 +5,12 @@ import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { ScoreBox } from "@/components/ScoreBox";
 import { SignupBox } from "@/components/SignupBox";
+import { GreenJacket, jacketsByMember } from "@/components/GreenJacket";
 import { MyTeeTime, Startlist } from "@/components/Startlist";
 import { STARTLIST_SELECT, teeGroups, type StartlistRow } from "@/lib/startlist";
 import { fmt } from "@/lib/i18n";
 import { formatRules, roundFee, swishMessageForRound, todayInSweden } from "@/lib/format";
-import { getMemberSession, getSettings, ROUND_SELECT } from "@/lib/session";
+import { getMemberSession, getGreenJackets, getSettings, ROUND_SELECT } from "@/lib/session";
 import type { Payment, Round, Season, Signup } from "@/lib/types";
 
 export default async function RoundPage({ params, searchParams }: PageProps<"/rounds/[id]">) {
@@ -32,7 +33,10 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
 
   const all = (signupRows ?? []) as unknown as (Signup & { members: { full_name: string } | null })[];
   const mine = all.find((s) => s.member_id === member.id) ?? null;
-  const attending = all.filter((s) => s.attending).map((s) => s.members?.full_name ?? "?").sort();
+  const attending = all.filter((s) => s.attending)
+    .map((s) => ({ id: s.member_id, name: s.members?.full_name ?? "?" }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const jackets = jacketsByMember(await getGreenJackets());
   const rules = formatRules(round.game_formats, locale);
   const notes = locale === "sv" ? round.notes_sv : round.notes_en;
   const played = round.play_date <= todayInSweden();
@@ -99,7 +103,7 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
       {competition && published && (
         <Card>
           <h3 className="mb-2 font-semibold">{t.startlist.title}</h3>
-          <Startlist groups={groups} myId={member.id} t={t} />
+          <Startlist groups={groups} myId={member.id} t={t} jackets={jackets} />
         </Card>
       )}
 
@@ -107,7 +111,7 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
         <Card>
           <h3 className="mb-2 font-semibold">{fmt(t.round.attending, { n: attending.length })}</h3>
           {attending.length ? (
-            <ul className="grid grid-cols-2 gap-x-3 text-sm">{attending.map((n, i) => <li key={i}>{n}</li>)}</ul>
+            <ul className="grid grid-cols-2 gap-x-3 text-sm">{attending.map((a) => <li key={a.id}>{a.name}<GreenJacket years={jackets.get(a.id)} /></li>)}</ul>
           ) : (
             <p className="text-sm text-gray-500">{t.common.none}</p>
           )}

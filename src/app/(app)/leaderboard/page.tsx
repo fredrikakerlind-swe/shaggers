@@ -1,12 +1,28 @@
 import { Card } from "@/components/Card";
+import { GreenJacket, JacketIcon, jacketsByMember } from "@/components/GreenJacket";
 import { fmt } from "@/lib/i18n";
-import { getCurrentSeason, getMemberSession } from "@/lib/session";
+import { getCurrentSeason, getGreenJackets, getMemberSession } from "@/lib/session";
 import type { LeaderboardRow } from "@/lib/types";
 
 export default async function LeaderboardPage() {
   const { supabase, member, t } = await getMemberSession();
-  const season = await getCurrentSeason();
-  if (!season) return null;
+  const [season, winners] = await Promise.all([getCurrentSeason(), getGreenJackets()]);
+  const jackets = jacketsByMember(winners);
+  const honours = (
+    <Card>
+      <h2 className="flex items-center gap-2 text-lg font-bold text-green-900"><JacketIcon className="!h-7 !w-7" /> {t.board.honours}</h2>
+      <ol className="mt-2 divide-y divide-gray-200">
+        {winners.map((w) => (
+          <li key={w.year} className={`flex items-center gap-3 py-2 ${w.member_id === member.id ? "font-semibold" : ""}`}>
+            <span className="w-12 font-bold tabular-nums text-green-800">{w.year}</span>
+            <JacketIcon />
+            <span className="flex-1">{w.winner_name}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+  if (!season) return winners.length ? honours : null;
   const { data } = await supabase
     .from("season_leaderboard")
     .select("*")
@@ -35,8 +51,8 @@ export default async function LeaderboardPage() {
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.member_id} className={`border-t ${r.member_id === member.id ? "bg-green-50 font-semibold" : ""}`}>
-                  <td className="px-3 py-2">{i === 0 ? "🧥" : i + 1}</td>
-                  <td>{r.full_name}</td>
+                  <td className="px-3 py-2">{i + 1}</td>
+                  <td>{r.full_name}<GreenJacket years={jackets.get(r.member_id)} label={t.board.jacket} /></td>
                   <td className="text-right text-gray-600">{r.counting_scores}/{season.best_scores_count}</td>
                   <td className="px-3 text-right font-bold">{r.total_points ?? 0}</td>
                 </tr>
@@ -45,6 +61,7 @@ export default async function LeaderboardPage() {
           </table>
         )}
       </Card>
+      {winners.length > 0 && honours}
     </>
   );
 }
