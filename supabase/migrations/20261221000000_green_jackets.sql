@@ -16,7 +16,7 @@ create policy "admin write"  on public.green_jackets for all    to authenticated
   using (public.is_admin()) with check (public.is_admin());
 revoke all on public.green_jackets from anon;
 
--- The winners so far (2024 is missing: add it in the admin app).
+-- The winners so far.
 -- Linked to a member when the name matches exactly (upper/lower case ignored).
 insert into public.green_jackets (year, winner_name, member_id)
 select v.year, v.name,
@@ -25,6 +25,7 @@ select v.year, v.name,
                (2021, 'Fredrik Pettersson'),
                (2022, 'Olov Holst'),
                (2023, 'David Bergstedt'),
-               (2025, 'Peter Bambury'),
+               (2024, 'Peter Bambury'),
+               (2025, 'Joseph Turner'),
                (2026, 'Toby Hodgson')) as v(year, name)
 on conflict (year) do nothing;

@@ -60,7 +60,7 @@ insert into members (id, user_id, full_name, is_admin) values
 -- The migration has already run: link the matching name like it would have
 update green_jackets set member_id = '00000000-0000-0000-0000-000000000502' where winner_name = 'Olov Holst';
 
-select tests.expect_count('six winners from the start', 'select * from green_jackets', 6);
+select tests.expect_count('seven winners from the start', 'select * from green_jackets', 7);
 
 begin;
 set local role anon;
@@ -70,10 +70,10 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000502';
-select tests.expect_count('member: reads the roll of honour', 'select * from green_jackets', 6);
+select tests.expect_count('member: reads the roll of honour', 'select * from green_jackets', 7);
 select tests.expect_value('member: own jacket is linked', $q$select year::text from green_jackets where member_id = '00000000-0000-0000-0000-000000000502'$q$, '2022');
 select tests.expect_fail ('member: cannot give himself a jacket',
-  $q$insert into green_jackets (year, winner_name, member_id) values (2024, 'Olov Holst', '00000000-0000-0000-0000-000000000502')$q$);
+  $q$insert into green_jackets (year, winner_name, member_id) values (2019, 'Olov Holst', '00000000-0000-0000-0000-000000000502')$q$);
 select tests.expect_ok   ('member: tries to change a winner', $q$update green_jackets set winner_name = 'X' where year = 2020$q$);
 select tests.expect_value('...but nothing changed', $q$select winner_name from green_jackets where year = 2020$q$, 'Fredrik Pettersson');
 commit;
@@ -81,6 +81,6 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000501';
-select tests.expect_ok   ('admin: adds 2024', $q$insert into green_jackets (year, winner_name) values (2024, 'Someone')$q$);
-select tests.expect_ok   ('admin: links a winner to a member', $q$update green_jackets set member_id = '00000000-0000-0000-0000-000000000501' where year = 2024$q$);
+select tests.expect_ok   ('admin: adds 2019', $q$insert into green_jackets (year, winner_name) values (2019, 'Someone')$q$);
+select tests.expect_ok   ('admin: links a winner to a member', $q$update green_jackets set member_id = '00000000-0000-0000-0000-000000000501' where year = 2019$q$);
 commit;
