@@ -4,6 +4,8 @@ import { Card } from "@/components/Card";
 import { PaymentBox } from "@/components/PaymentBox";
 import { RoundHeader } from "@/components/RoundHeader";
 import { ScoreBox } from "@/components/ScoreBox";
+import { FlightScores, type FlightPlayer } from "@/components/FlightScores";
+import { dayResults, type ResultScore } from "@/lib/results";
 import { SignupBox } from "@/components/SignupBox";
 import { GreenJacket, jacketsByMember } from "@/components/GreenJacket";
 import { MyTeeTime, Startlist } from "@/components/Startlist";
@@ -15,7 +17,7 @@ import type { Payment, Round, Season, Signup } from "@/lib/types";
 
 export default async function RoundPage({ params, searchParams }: PageProps<"/rounds/[id]">) {
   const { id } = await params;
-  const { late } = await searchParams;
+  const { late, saved } = await searchParams;
   const { supabase, member, t, locale } = await getMemberSession();
 
   const { data: round } = await supabase.from("rounds").select(ROUND_SELECT).eq("id", id).maybeSingle<Round>();
@@ -43,6 +45,23 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
   const competition = round.kind === "competition" && !round.cancelled;
   const published = Boolean(round.startlist_published_at);
   const groups = published ? teeGroups((startRows ?? []) as unknown as StartlistRow[], round, season) : [];
+  const [{ data: flightRows }, { data: resultRows }] = await Promise.all([
+    published && played
+      ? supabase.rpc("flight_scores", { p_round: id })
+      : Promise.resolve({ data: [] }),
+    round.results_published_at
+      ? supabase.from("scores").select("member_id, part, points, penalty, net_points, hcp, members!scores_member_id_fkey(full_name)")
+          .eq("round_id", id).eq("status", "confirmed")
+      : Promise.resolve({ data: [] }),
+  ]);
+  const flight = (flightRows ?? []) as FlightPlayer[];
+  const sl = (startRows ?? []) as unknown as StartlistRow[];
+  const results = round.results_published_at
+    ? dayResults(round, (resultRows ?? []) as unknown as ResultScore[], (mid) => {
+        const r = sl.find((x) => x.member_id === mid);
+        return r?.team ? `${r.group_no}${r.team}` : null;
+      })
+    : [];
   const lateMessage = late === "ok" ? t.startlist.lateOk : late === "full" ? t.startlist.lateFull : late === "too_late" ? t.startlist.lateTooLate : null;
 
   return (
@@ -89,7 +108,9 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
       {competition && (
         <Card>
           <div id="score" className="scroll-mt-20" />
-          {played ? (
+          {played && flight.length > 0 ? (
+            <FlightScores round={round} players={flight} t={t} saved={typeof saved === "string" ? saved : undefined} />
+          ) : played ? (
             <ScoreBox round={round} scores={scores ?? []} memberHcp={member.hcp} t={t} />
           ) : (
             <>
@@ -97,6 +118,25 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
               <p className="text-sm text-gray-600">{t.score.notYet}</p>
             </>
           )}
+        </Card>
+      )}
+
+      {competition && results.length > 0 && (
+        <Card>
+          <h3 className="mb-2 font-semibold">🏆 {t.results.title}</h3>
+          <ol className="divide-y divide-gray-200 text-sm">
+            {results.map((x, i) => (
+              <li key={x.ids.join()} className={`flex items-baseline gap-2 py-1.5 ${x.ids.includes(member.id) ? "bg-green-50" : ""} ${i === 0 ? "font-bold" : ""}`}>
+                <span className="w-6 text-right text-gray-500">{i + 1}.</span>
+                <span className="min-w-0 flex-1">
+                  {x.names.join(" & ")}
+                  {x.ids.length === 1 && <GreenJacket years={jackets.get(x.ids[0])} />}
+                  {x.penalty > 0 && <span className="ml-1 text-xs font-normal text-red-700">({fmt(t.results.late, { n: x.penalty })})</span>}
+                </span>
+                <span className="tabular-nums">{x.points} p</span>
+              </li>
+            ))}
+          </ol>
         </Card>
       )}
 

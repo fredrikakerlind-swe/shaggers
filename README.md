@@ -66,6 +66,7 @@ Det enklaste är via webben:
    - `20261220000000_fix_where_clause.sql`: rättelse till steg 4 (sparande av mejlinställningar)
    - `20261221000000_green_jackets.sql`: Green Jacket-vinnarna 2020–2026 (kavajen vid namnet)
    - `20261222000000_peters_prizes.sql`: Peters fem specialpriser och statistiken till dem
+   - `20261223000000_flight_scores_results.sql`: bollen registrerar poängen, Peter publicerar, WhatsApp-utkast, Unassisted och Most Improved i procent
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -247,6 +248,31 @@ Lottningens egna tester finns i `supabase/tests/startlist_test.sql`. Kör den p�
 | 8 | Logga in i medlemsappen som en vanlig medlem. | Det finns inga priser och ingen kassa någonstans. |
 
 Testerna finns i `supabase/tests/reminders_test.sql` (57 kontroller). Kör dem på en nyss återställd testdatabas.
+
+## Så testar du poäng per boll och publicering
+
+**Så fungerar det**
+- Efter rundan registrerar **en spelare i bollen** poängen för hela bollen, direkt från Golf Gamebook eller scorekortet. Oftast är det den som står först i bollen, som har märket *brukar registrera*. HCP är siffran Gamebook visar bredvid namnet. I lagspel (Greensome, Better Ball) finns ett fält per lag.
+- Alla i bollen kan rätta tills Peter har bekräftat. Den vars poäng har registrerats av någon annan får en notis: *Stämmer din poäng?*
+- Adminappen → omgången visar vilka bollar som är klara, vilka som inte har swishat före start, och knappen **Bekräfta alla och publicera**. Avdraget för sen Swish ges automatiskt om rutan är ikryssad, och kan tas bort per spelare.
+- Efter publiceringen får alla medlemmar en notis med vinnaren, resultatet syns på omgången i medlemsappen, och adminappen visar ett **utkast till WhatsApp**. Det går att ändra, kopiera eller dela direkt till gruppen.
+- Alla poäng räknas till Green Jacket (bästa 10), även lagpoäng.
+- **Unassisted** = alla poäng från spelformer markerade *Unassisted* (Stableford, Röd tee och Vit tee från början). Det ställs in per spelform.
+- **Most Improved** = sänkningen av handicapet i procent av start-handicapet. Fyll gärna i exakt handicap från Min Golf under *Specialpriser*. Annars används första och sista HCP som registrerats med en poäng.
+
+**Testa**
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Kör `20261223000000_flight_scores_results.sql` i SQL Editor. | *Success* |
+| 2 | Adminappen → en omgång som redan är spelad → *Startlista*: lotta och publicera med dig själv i en boll. | Startlistan är publicerad. |
+| 3 | Medlemsappen → samma omgång. | Kortet *Poäng för din boll* med alla i din boll. Fyll i poäng och tryck *Spara poängen*. |
+| 4 | Adminappen → omgången. | Din boll har ✅, och *Publicera resultatet* visar knappen. |
+| 5 | Tryck *Bekräfta alla och publicera*. | Poängen blir bekräftade, och *Inlägg till WhatsApp* visas. Tryck *Dela till WhatsApp*: WhatsApp öppnas med texten, och du väljer själv chatt (skicka den till dig själv). |
+| 6 | Medlemsappen → omgången. | *Resultat* visas, med din rad markerad. |
+| 7 | Rensa testet: adminappen → omgången → *Ta tillbaka publiceringen*, och ta bort testpoängen. | |
+
+Testerna finns i `supabase/tests/flight_scores_test.sql` (55 kontroller).
 
 ## Hur adminappen kopplas till samma databas
 

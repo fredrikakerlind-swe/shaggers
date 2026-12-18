@@ -103,6 +103,42 @@ export async function saveScore(formData: FormData) {
   refresh();
 }
 
+/** The whole ball's scores at once (see FlightScores). */
+export async function saveFlightScores(formData: FormData) {
+  const { supabase } = await getMemberSession();
+  const roundId = String(formData.get("round_id"));
+  const members = String(formData.get("members") ?? "").split(",").filter(Boolean);
+  const fields = String(formData.get("fields") ?? "").split(",").filter(Boolean) as ScorePart[];
+  const teams = String(formData.get("teams") ?? "").split(",").filter(Boolean).map((x) => {
+    const [team, ids] = x.split(":");
+    return { team, ids: ids.split("+") };
+  });
+  const val = (k: string) => (formData.has(k) ? String(formData.get(k) ?? "").trim() : null);
+  const hcp = (m: string) => val(`hcp:${m}`) ?? "";
+
+  const entries: { member_id: string; part: ScorePart; points: string; hcp: string }[] = [];
+  for (const m of members) {
+    for (const part of fields) {
+      const points = val(`pts:${m}:${part}`);
+      if (points !== null) entries.push({ member_id: m, part, points, hcp: hcp(m) });
+    }
+  }
+  for (const { team, ids } of teams) {
+    const points = val(`team:${team}`);
+    if (points !== null) for (const m of ids) entries.push({ member_id: m, part: "team", points, hcp: hcp(m) });
+  }
+
+  const bad = entries.some((e) => e.points !== "" && !/^\d{1,2}$/.test(e.points))
+    || entries.some((e) => e.hcp !== "" && Number.isNaN(Number(e.hcp.replace(",", "."))));
+  let outcome = "error";
+  if (!bad) {
+    const { data, error } = await supabase.rpc("submit_flight_scores", { p_round: roundId, p_entries: entries });
+    if (!error) outcome = (data as number) > 0 ? "ok" : "none";
+  }
+  refresh();
+  redirect(`/rounds/${roundId}?saved=${outcome}#score`);
+}
+
 export async function saveProfile(formData: FormData) {
   const { supabase, member } = await getMemberSession();
   const language = formData.get("language") === "sv" ? "sv" : "en";

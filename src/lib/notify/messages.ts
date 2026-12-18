@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 
 /** One message the database says is due (a row from jobs_due). */
 export type DueMessage = {
-  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "test";
+  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "score_check" | "results" | "test";
   ref: string;
   round_id: string | null;
   member_id: string;
@@ -18,6 +18,8 @@ export type DueMessage = {
   tee_time: string | null;
   ball: number | null;
   amount: number | null;
+  /** score_check: who logged the score. results: the winner(s). */
+  extra?: string | null;
 };
 
 export type Text = { title: string; body: string; url: string };
@@ -59,6 +61,14 @@ export function messageText(m: DueMessage, swishNumber: string | null): Text {
       return sv
         ? { title: "Startlistan är ändrad", body: `${round}: du går nu i boll ${m.ball}, kl ${tee}. Se vilka du spelar med.`, url: roundUrl }
         : { title: "The start list has changed", body: `${round}: you are now in group ${m.ball}, ${tee}. See who you play with.`, url: roundUrl };
+    case "score_check":
+      return sv
+        ? { title: "Stämmer din poäng?", body: `${m.extra} har registrerat ${m.amount} poäng åt dig (${round}). Fel? Rätta i appen innan Peter bekräftar.`, url: `${roundUrl}#score` }
+        : { title: "Is your score right?", body: `${m.extra} logged ${m.amount} points for you (${round}). Wrong? Correct it in the app before Peter confirms.`, url: `${roundUrl}#score` };
+    case "results":
+      return sv
+        ? { title: "Resultatet är klart 🏆", body: m.extra ? `${round}: ${m.extra} vann med ${m.amount} poäng. Se hela listan och Green Jacket-racet.` : `${round}: se hela resultatlistan i appen.`, url: roundUrl }
+        : { title: "The results are in 🏆", body: m.extra ? `${round}: ${m.extra} won with ${m.amount} points. See the full list and the Green Jacket race.` : `${round}: see the full results in the app.`, url: roundUrl };
     case "test":
       return sv
         ? { title: "Test från Shaggers", body: "Det fungerar! Så här ser en påminnelse ut.", url: "/" }

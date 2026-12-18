@@ -35,6 +35,7 @@ export type GameFormat = {
   individual_scores: boolean;
   team_score_counts: boolean;
   double_points_net_birdie: boolean;
+  unassisted: boolean;
 };
 
 export type Round = {
@@ -53,6 +54,7 @@ export type Round = {
   notes_en: string | null;
   notes_sv: string | null;
   startlist_published_at: string | null;
+  results_published_at: string | null;
   game_formats?: GameFormat | null;
 };
 
