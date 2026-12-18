@@ -24,7 +24,7 @@ export default async function RoundPage({ params, searchParams }: PageProps<"/ro
   if (!round) notFound();
   const [{ data: season }, { data: signupRows }, { data: payment }, { data: scores }, settings, { data: startRows }] = await Promise.all([
     supabase.from("seasons").select("*").eq("id", round.season_id).single<Season>(),
-    supabase.from("signups").select("member_id, attending, tee_preference, members(full_name, is_guest)").eq("round_id", id),
+    supabase.from("signups").select("member_id, attending, tee_preference, can_sit_out, sat_out, cancelled_late, members(full_name, is_guest)").eq("round_id", id),
     supabase.from("payments").select("*").eq("round_id", id).eq("member_id", member.id).maybeSingle<Payment>(),
     supabase.from("scores").select("part, points, penalty, hcp, status").eq("round_id", id).eq("member_id", member.id),
     getSettings(),

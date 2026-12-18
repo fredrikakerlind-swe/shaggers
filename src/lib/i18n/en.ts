@@ -68,6 +68,11 @@ export const en = {
     lastRoundBody: "How did it go on {date}?",
   },
   round: {
+    sitOutAsk: "Pairs need an even number of players. If we end up odd and nobody else signs up, someone has to sit out – otherwise the last one to sign up.",
+    sitOutOffer: "I can sit out if needed",
+    sitOutYes: "Thanks! You have said you can sit out if we end up with an odd number.",
+    sitOutUndo: "Undo",
+    satOut: "You sit out this round, as we ended up with an odd number in a pairs format. You don't need to pay. Thanks for helping out!",
     cancelTitle: "Can't make it after all? Cancel",
     cancelBody: "Sign-up has closed, so this counts as a late cancellation. You are taken off the start list and Peter gets a notification so he can rebalance the balls.",
     cancelButton: "Cancel my place",

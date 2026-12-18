@@ -69,6 +69,11 @@ export const sv: Dict = {
     lastRoundBody: "Hur gick det {date}?",
   },
   round: {
+    sitOutAsk: "Lagspel kräver jämnt antal spelare. Om vi blir udda och ingen mer anmäler sig måste någon stå över – annars den som anmälde sig sist.",
+    sitOutOffer: "Jag kan stå över om det behövs",
+    sitOutYes: "Tack! Du har sagt att du kan stå över om vi blir ett udda antal.",
+    sitOutUndo: "Ångra",
+    satOut: "Du står över den här omgången, eftersom vi blev ett udda antal i lagspel. Du behöver inte betala. Tack för att du ställer upp!",
     cancelTitle: "Kan du inte komma ändå? Lämna återbud",
     cancelBody: "Anmälan har stängt, så det här räknas som sent återbud. Du tas bort från startlistan och Peter får en notis så att han kan balansera om bollarna.",
     cancelButton: "Lämna återbud",

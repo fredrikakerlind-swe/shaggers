@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 
 /** One message the database says is due (a row from jobs_due). */
 export type DueMessage = {
-  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "score_check" | "results" | "late_cancel" | "test";
+  kind: "signup1" | "signup2" | "swish" | "annual" | "startlist" | "startlist_change" | "score_check" | "results" | "late_cancel" | "need_player" | "sat_out" | "test";
   ref: string;
   round_id: string | null;
   member_id: string;
@@ -73,6 +73,14 @@ export function messageText(m: DueMessage, swishNumber: string | null): Text {
       return sv
         ? { title: "Sent återbud", body: `${m.extra} har lämnat återbud till ${round}. Kolla startlistan och balansera om bollarna.`, url: `${roundUrl}` }
         : { title: "Late cancellation", body: `${m.extra} has cancelled for ${round}. Check the start list and rebalance the balls.`, url: `${roundUrl}` };
+    case "need_player":
+      return sv
+        ? { title: "Vi behöver en spelare till ⛳", body: `${round} är lagspel och vi är ett udda antal. Kan du spela? Anmäl dig i appen.`, url: `${roundUrl}#signup` }
+        : { title: "We need one more player ⛳", body: `${round} is a pairs format and we are an odd number. Can you play? Sign up in the app.`, url: `${roundUrl}#signup` };
+    case "sat_out":
+      return sv
+        ? { title: "Du står över den här gången", body: `${round}: vi blev ett udda antal i lagspel, så du står tyvärr över. Du behöver inte betala. Tack!`, url: roundUrl }
+        : { title: "You sit out this time", body: `${round}: we ended up with an odd number in a pairs format, so sorry, you sit out. You don't need to pay. Thanks!`, url: roundUrl };
     case "test":
       return sv
         ? { title: "Test från Shaggers", body: "Det fungerar! Så här ser en påminnelse ut.", url: "/" }

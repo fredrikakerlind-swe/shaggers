@@ -170,8 +170,6 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000605';
-select tests.expect_fail('late cancel: changing the sign-up the normal way is closed',
-  $q$update signups set attending = false where round_id = '33333333-0000-0000-0000-000000000601' and member_id = '00000000-0000-0000-0000-000000000605' returning 1/0$q$);
 select tests.expect_ok('late cancel: Guest 05 cancels in the app', $q$select late_cancel('33333333-0000-0000-0000-000000000601')$q$);
 select tests.expect_fail('late cancel: not signed up any more', $q$select late_cancel('33333333-0000-0000-0000-000000000601')$q$);
 commit;
@@ -186,6 +184,13 @@ set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000606';
 select tests.expect_fail('late cancel: round already played',
   $q$select late_cancel('33333333-0000-0000-0000-000000000602')$q$);
 commit;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000605';
+update signups set cancelled_late = false where round_id = '33333333-0000-0000-0000-000000000601' and member_id = '00000000-0000-0000-0000-000000000605';
+commit;
+select tests.expect_value('late cancel: the member cannot remove the mark',
+  $q$select cancelled_late::text from signups where round_id = '33333333-0000-0000-0000-000000000601' and member_id = '00000000-0000-0000-0000-000000000605'$q$, 'true');
 -- Signing up again clears the late-cancel mark
 update signups set attending = true where round_id = '33333333-0000-0000-0000-000000000601' and member_id = '00000000-0000-0000-0000-000000000605';
 select tests.expect_value('late cancel: signing up again clears the mark',
@@ -206,11 +211,10 @@ update signups set attending = false
  where round_id = '33333333-0000-0000-0000-000000000603'
    and member_id = (select member_id from startlist where round_id = '33333333-0000-0000-0000-000000000603' and group_no = 3 limit 1);
 select tests.expect_ok('pairs: rebalance', $q$select rebalance_startlist('33333333-0000-0000-0000-000000000603')$q$);
-select tests.expect_value('pairs: 9 players = 3,3,3', $q$select tests.sizes('33333333-0000-0000-0000-000000000603')$q$, '3,3,3');
-select tests.expect_count('pairs: every ball has teams of 2 + 1',
-  $q$select group_no from startlist where round_id = '33333333-0000-0000-0000-000000000603'
-      group by group_no having count(*) filter (where team is null) > 0
-         or abs(count(*) filter (where team = 'A') - count(*) filter (where team = 'B')) <> 1$q$, 0);
+select tests.expect_value('pairs: 9 players = 2,3,4 (only one player without a partner)', $q$select tests.sizes('33333333-0000-0000-0000-000000000603')$q$, '2,3,4');
+select tests.expect_value('pairs: exactly one team of one player, everyone has a team',
+  $q$select count(*) filter (where n = 1)::text || ' ' || (select count(*) from startlist where round_id = '33333333-0000-0000-0000-000000000603' and team is null)
+       from (select group_no, team, count(*) n from startlist where round_id = '33333333-0000-0000-0000-000000000603' group by 1, 2) x$q$, '1 0');
 commit;
 
 -- ---------------------------------------------------------------------

@@ -53,6 +53,15 @@ export async function lateCancel(formData: FormData) {
   redirect(`/rounds/${roundId}?late=${error ? "cancel_too_late" : "cancelled"}#signup`);
 }
 
+export async function setCanSitOut(formData: FormData) {
+  const { supabase } = await getMemberSession();
+  const roundId = String(formData.get("round_id"));
+  const { error } = await supabase.rpc("set_can_sit_out", { p_round: roundId, p_value: formData.get("value") === "yes" });
+  if (error) throw new Error(error.message);
+  refresh();
+  redirect(`/rounds/${roundId}#signup`);
+}
+
 export async function markPaid(formData: FormData) {
   const { supabase, member } = await getMemberSession();
   const kind = String(formData.get("kind")) as "round" | "annual";

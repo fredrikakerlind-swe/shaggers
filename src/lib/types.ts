@@ -63,6 +63,9 @@ export type Signup = {
   member_id: string;
   attending: boolean;
   tee_preference: "none" | "early" | "late";
+  can_sit_out?: boolean;
+  sat_out?: boolean;
+  cancelled_late?: boolean;
 };
 
 export type Payment = {

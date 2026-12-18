@@ -1,4 +1,4 @@
-import { lateCancel, lateSignup, saveSignup } from "@/app/(app)/actions";
+import { lateCancel, lateSignup, saveSignup, setCanSitOut } from "@/app/(app)/actions";
 import { fmt } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n/en";
 import type { Locale } from "@/lib/i18n";
@@ -20,6 +20,19 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
   );
 
   const pref = signup?.tee_preference ?? "none";
+  // Pairs formats need an even number: you can offer to sit out if we end up odd
+  const pairs = round.game_formats?.scoring === "team" && round.game_formats.team_size === 2;
+  const canVolunteer = pairs && !round.cancelled && Boolean(signup?.attending) && round.play_date >= todayInSweden();
+  const volunteer = canVolunteer && (
+    <form action={setCanSitOut} className="space-y-1 rounded-lg bg-gray-50 p-3 text-sm">
+      <input type="hidden" name="round_id" value={round.id} />
+      <input type="hidden" name="value" value={signup?.can_sit_out ? "no" : "yes"} />
+      <p className="text-gray-700">{signup?.can_sit_out ? t.round.sitOutYes : t.round.sitOutAsk}</p>
+      <SubmitButton variant="ghost" className="!px-0 !py-1 text-sm underline">
+        {signup?.can_sit_out ? t.round.sitOutUndo : t.round.sitOutOffer}
+      </SubmitButton>
+    </form>
+  );
   const prefChoice = (
     <fieldset>
       <legend className="mb-1 text-sm text-gray-600">{t.round.preference}</legend>
@@ -36,7 +49,7 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
 
   if (!open) {
     // After the deadline: you may still join if there is room (checked by the database)
-    const lateOpen = !round.cancelled && !signup?.attending && round.play_date >= todayInSweden();
+    const lateOpen = !round.cancelled && !signup?.attending && !signup?.sat_out && round.play_date >= todayInSweden();
     // Signed up but can't come after all: a late cancellation (Peter is told)
     const cancelOpen = !round.cancelled && Boolean(signup?.attending) && round.play_date >= todayInSweden();
     return (
@@ -46,6 +59,8 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
           {status}
         </div>
         <p className="text-sm text-gray-600">{signup ? fmt(t.round.closed, { when }) : t.round.closedNoAnswer}</p>
+        {signup?.sat_out && <p className="rounded-lg bg-amber-50 p-3 text-sm">{t.round.satOut}</p>}
+        {volunteer}
         {lateOpen && (
           <form action={lateSignup} className="space-y-3 border-t pt-3">
             <input type="hidden" name="round_id" value={round.id} />
@@ -70,6 +85,7 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
   }
 
   return (
+    <div className="space-y-3">
     <form action={saveSignup} className="space-y-3">
       <input type="hidden" name="round_id" value={round.id} />
       <div className="flex items-center justify-between gap-2">
@@ -83,5 +99,7 @@ export function SignupBox({ round, signup, t, locale }: { round: Round; signup: 
       </div>
       <p className="text-xs text-gray-500">{fmt(t.round.closes, { when })}</p>
     </form>
+    {volunteer}
+    </div>
   );
 }

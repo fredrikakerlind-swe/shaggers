@@ -68,6 +68,7 @@ Det enklaste är via webben:
    - `20261222000000_peters_prizes.sql`: Peters fem specialpriser och statistiken till dem
    - `20261223000000_flight_scores_results.sql`: bollen registrerar poängen, Peter publicerar, WhatsApp-utkast, Unassisted och Most Improved i procent
    - `20261224000000_guests_late_cancel.sql`: gästspelare, sena återbud och ombalansering av bollarna
+   - `20261225000000_odd_pairs.sql`: udda antal i lagspel (be om en spelare till, frivillig eller sist anmäld står över)
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
@@ -296,6 +297,29 @@ Testerna finns i `supabase/tests/flight_scores_test.sql` (55 kontroller).
 | 5 | Rensa: ta bort gästen och testanmälningarna (ett SQL-kommando finns i chatten). | |
 
 Testerna finns i `supabase/tests/guests_test.sql` (40 kontroller).
+
+---
+
+## Udda antal i lagspel (Greensome, Better Ball …)
+
+**Så fungerar det**
+- Sent återbud och att stå över kostar inget: bara de som spelar betalar och räknas i potten. Har någon redan swishat visar adminappen *Swisha tillbaka*.
+- I lagspel kan en anmäld medlem trycka *Jag kan stå över om det behövs*.
+- Blir det udda visar adminappen → omgången ett gult kort:
+  1. **Be om en spelare till**: ett färdigt WhatsApp-inlägg ("Guys, we need one more player …") och/eller en notis till alla medlemmar som inte är anmälda. Notisen går bara ut så länge antalet är udda.
+  2. **Någon står över**: förslaget är en frivillig, annars den som anmälde sig sist. *Låt X stå över* tar bort spelaren ur startlistan, balanserar om bollarna, och spelaren får en notis och behöver inte betala.
+- Vid lottning med udda antal i lagspel blir det bara **en** spelare utan partner (9 spelare = 2,3,4), inte tre.
+
+**Testa**
+
+| # | Gör så här | Det här ska hända |
+|---|---|---|
+| 1 | Kör `20261225000000_odd_pairs.sql` i SQL Editor. | *Success* |
+| 2 | Adminappen → en kommande omgång → *Redigera*: välj Greensome. Anmäl 5 medlemmar. | Det gula kortet *Udda antal i lagspel (5 spelare)* visas. |
+| 3 | Tryck *Låt X stå över*. | Kortet försvinner, X står som *står över*. |
+| 4 | Rensa (SQL i chatten) och byt tillbaka spelformen. | |
+
+Testerna finns i `supabase/tests/odd_pairs_test.sql` (25 kontroller).
 
 ## Hur adminappen kopplas till samma databas
 

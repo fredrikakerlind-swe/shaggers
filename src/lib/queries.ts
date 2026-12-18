@@ -5,7 +5,7 @@ import type { Payment, Signup } from "./types";
 export async function getMySeasonData(seasonId: string) {
   const { supabase, member } = await getMemberSession();
   const [signups, payments, scores] = await Promise.all([
-    supabase.from("signups").select("round_id, member_id, attending, tee_preference, rounds!inner(season_id)")
+    supabase.from("signups").select("round_id, member_id, attending, tee_preference, can_sit_out, sat_out, cancelled_late, rounds!inner(season_id)")
       .eq("member_id", member.id).eq("rounds.season_id", seasonId),
     supabase.from("payments").select("*").eq("member_id", member.id).eq("season_id", seasonId),
     supabase.from("score_details").select("*").eq("member_id", member.id).eq("season_id", seasonId),
