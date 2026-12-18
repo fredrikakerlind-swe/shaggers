@@ -321,6 +321,19 @@ Testerna finns i `supabase/tests/guests_test.sql` (40 kontroller).
 
 Testerna finns i `supabase/tests/odd_pairs_test.sql` (25 kontroller).
 
+## Topplistan: hela tabellen eller bara egen poäng, och idéer & önskemål
+
+- Kör `20261226000000_leaderboard_mode_wishes.sql` i SQL Editor.
+- Adminappen → *Inställningar* → *What members see in the leaderboard*: **hela tabellen** (standard) eller **bara egen poäng**. I läget "bara egen" visar medlemsappens *Topplista* bara medlemmens egen Green Jacket-summa (och vinnarlistan). Databasen själv lämnar då inte ut andras rader till medlemmar; admins ser alltid allt.
+- Knappen **💡 Idea or wish?** längst ner på varje sida i adminappen leder till *Ideas & wishes*. Meddelandena sparas i tabellen `wishes`, som bara admins kan läsa.
+- Testerna finns i `supabase/tests/leaderboard_wishes_test.sql` (9 kontroller).
+
+## Övningsomgångar (för att prova appen innan säsongen)
+
+- `supabase/practice/practice_setup.sql` skapar två omgångar som heter **PRACTICE – …** (en för anmälan och startlista, en för poäng och resultat). Kräver att Peter redan finns som admin.
+- `supabase/practice/practice_cleanup.sql` tar bort dem igen, inklusive gäster och eventuella "Practice Player"-medlemmar.
+- Ha påminnelser på *Only admins (test)* eller *Nobody (off)* medan någon övar, så går inget ut till medlemmarna.
+
 ## Hur adminappen kopplas till samma databas
 
 Adminappen (`shaggers-admin`) har ingen egen databas. Den läggs ut som ett

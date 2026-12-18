@@ -23,6 +23,9 @@ export default async function LeaderboardPage() {
     </Card>
   );
   if (!season) return winners.length ? honours : null;
+  // Peter decides (admin app → Settings): the whole table, or only your own score
+  const { data: mode } = await supabase.from("app_settings").select("leaderboard_mode").maybeSingle<{ leaderboard_mode: string }>();
+  const ownOnly = mode?.leaderboard_mode === "own";
   const { data } = await supabase
     .from("season_leaderboard")
     .select("*")
@@ -30,6 +33,22 @@ export default async function LeaderboardPage() {
     .order("total_points", { ascending: false })
     .order("hcp", { ascending: true, nullsFirst: false });
   const rows = (data ?? []) as LeaderboardRow[];
+
+  if (ownOnly) {
+    const me = rows.find((r) => r.member_id === member.id);
+    return (
+      <>
+        <h1 className="text-2xl font-bold">{fmt(t.board.ownTitle, { year: season.year })}</h1>
+        <Card className="space-y-2 text-center">
+          <p className="text-sm text-gray-600">{fmt(t.board.subtitle, { n: season.best_scores_count })}</p>
+          <p className="text-5xl font-bold text-green-900">{me?.total_points ?? 0}</p>
+          <p className="text-sm text-gray-600">{fmt(t.board.ownScores, { n: me?.counting_scores ?? 0, best: season.best_scores_count })}</p>
+          <p className="border-t pt-2 text-xs text-gray-500">{t.board.ownHint}</p>
+        </Card>
+        {winners.length > 0 && honours}
+      </>
+    );
+  }
 
   return (
     <>

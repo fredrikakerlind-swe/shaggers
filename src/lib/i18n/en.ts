@@ -163,6 +163,8 @@ export const en = {
   board: {
     title: "Leaderboard {year}", subtitle: "Green Jacket – sum of the {n} best 9-hole scores",
     honours: "Green Jacket winners", jacket: "Green Jacket",
+    ownTitle: "My Green Jacket {year}", ownScores: "points from {n} of your {best} best scores",
+    ownHint: "The full table is kept a secret until the season finale – only your own score is shown.",
     rank: "#", player: "Player", total: "Total", scores: "Scores", empty: "No confirmed scores yet.",
   },
   push: {

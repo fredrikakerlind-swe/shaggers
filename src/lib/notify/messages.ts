@@ -67,8 +67,8 @@ export function messageText(m: DueMessage, swishNumber: string | null): Text {
         : { title: "Is your score right?", body: `${m.extra} logged ${m.amount} points for you (${round}). Wrong? Correct it in the app before Peter confirms.`, url: `${roundUrl}#score` };
     case "results":
       return sv
-        ? { title: "Resultatet är klart 🏆", body: m.extra ? `${round}: ${m.extra} vann med ${m.amount} poäng. Se hela listan och Green Jacket-racet.` : `${round}: se hela resultatlistan i appen.`, url: roundUrl }
-        : { title: "The results are in 🏆", body: m.extra ? `${round}: ${m.extra} won with ${m.amount} points. See the full list and the Green Jacket race.` : `${round}: see the full results in the app.`, url: roundUrl };
+        ? { title: "Resultatet är klart 🏆", body: m.extra ? `${round}: ${m.extra} vann med ${m.amount} poäng. Se hela resultatlistan i appen.` : `${round}: se hela resultatlistan i appen.`, url: roundUrl }
+        : { title: "The results are in 🏆", body: m.extra ? `${round}: ${m.extra} won with ${m.amount} points. See the full results in the app.` : `${round}: see the full results in the app.`, url: roundUrl };
     case "late_cancel":
       return sv
         ? { title: "Sent återbud", body: `${m.extra} har lämnat återbud till ${round}. Kolla startlistan och balansera om bollarna.`, url: `${roundUrl}` }
