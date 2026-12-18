@@ -29,9 +29,10 @@ export const sv: Dict = {
     openSafari: "Det fungerar bara i appen Safari, inte inuti Gmail eller någon annan app. Öppna Safari och gå till:",
     copy: "Kopiera adressen",
     copied: "Kopierad!",
-    iosShare: "Tryck på Dela-knappen längst ner på skärmen.",
-    iosShareHint: "Ser du den inte? Tryck först på de tre prickarna.",
-    iosAdd: "Scrolla ner och tryck på \"{label}\".",
+    iosMenu: "Tryck på knappen ••• bredvid adressfältet längst ner på skärmen.",
+    iosMenuHint: "Äldre iPhone (iOS 18 eller tidigare)? Tryck i stället på Dela-knappen (en fyrkant med en pil) och gå direkt till steg 3.",
+    iosShare: "Tryck på \"{label}\".",
+    iosAdd: "Scrolla ner (eller tryck på \"Visa mer\") och tryck på \"{label}\".",
     iosConfirm: "Kontrollera att \"{webApp}\" är på och tryck på \"{add}\".",
     iosDone: "Öppna Shaggers från hemskärmen och logga in med koden från mejlet.",
     androidButton: "Installera appen",
@@ -149,7 +150,7 @@ export const sv: Dict = {
   profile: {
     title: "Profil", name: "Namn", language: "Språk", hcp: "Handicap",
     english: "English", swedish: "Svenska", email: "E-post",
-    install: "Tips: lägg appen på hemskärmen. iPhone: Dela → Lägg till på hemskärmen. Android: meny → Installera app.",
+    install: "Tips: lägg appen på hemskärmen. iPhone: ••• bredvid adressfältet → Dela → Lägg till på hemskärmen. Android: meny ⋮ → Installera app.",
   },
   errors: { generic: "Något gick fel: {msg}" },
 };

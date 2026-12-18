@@ -27,9 +27,10 @@ export const en = {
     openSafari: "This only works in the Safari app, not inside Gmail or another app. Open Safari and go to:",
     copy: "Copy address",
     copied: "Copied!",
-    iosShare: "Tap the Share button at the bottom of the screen.",
-    iosShareHint: "Can't see it? Tap the three dots first.",
-    iosAdd: "Scroll down and tap \"{label}\".",
+    iosMenu: "Tap the ••• button next to the address bar at the bottom of the screen.",
+    iosMenuHint: "Older iPhone (iOS 18 or earlier)? Tap the Share button (a square with an arrow) instead and go straight to step 3.",
+    iosShare: "Tap \"{label}\".",
+    iosAdd: "Scroll down (or tap \"View More\") and tap \"{label}\".",
     iosConfirm: "Check that \"{webApp}\" is on, then tap \"{add}\".",
     iosDone: "Open Shaggers from your home screen and log in with the code from the e-mail.",
     androidButton: "Install the app",
@@ -148,7 +149,7 @@ export const en = {
   profile: {
     title: "Profile", name: "Name", language: "Language", hcp: "Handicap",
     english: "English", swedish: "Svenska", email: "E-mail",
-    install: "Tip: add the app to your home screen. iPhone: Share → Add to Home Screen. Android: menu → Install app.",
+    install: "Tip: put the app on your home screen. iPhone: ••• next to the address bar → Share → Add to Home Screen. Android: menu ⋮ → Install app.",
   },
   errors: { generic: "Something went wrong: {msg}" },
 };

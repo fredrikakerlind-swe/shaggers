@@ -38,16 +38,19 @@ export function InstallGuide({ t }: { t: T }) {
               <CopyUrl url={appUrl} t={t} />
             </Step>
           )}
-          <Step n={1} text={t.iosShare} hint={t.iosShareHint}>
-            <SafariToolbar t={t} />
+          <Step n={1} text={t.iosMenu} hint={t.iosMenuHint}>
+            <SafariToolbar />
           </Step>
-          <Step n={2} text={fmt(t.iosAdd, { label: t.ui.addToHome })}>
+          <Step n={2} text={fmt(t.iosShare, { label: t.ui.share })}>
+            <PageMenu t={t} />
+          </Step>
+          <Step n={3} text={fmt(t.iosAdd, { label: t.ui.addToHome })}>
             <ShareSheet t={t} />
           </Step>
-          <Step n={3} text={fmt(t.iosConfirm, { webApp: t.ui.openAsWebApp, add: t.ui.add })}>
+          <Step n={4} text={fmt(t.iosConfirm, { webApp: t.ui.openAsWebApp, add: t.ui.add })}>
             <AddScreen t={t} />
           </Step>
-          <Step n={4} text={t.iosDone}>
+          <Step n={5} text={t.iosDone}>
             <HomeScreen />
           </Step>
         </ol>
@@ -144,16 +147,29 @@ function Phone({ children }: { children: React.ReactNode }) {
   return <div className="overflow-hidden rounded-2xl bg-gray-100 p-3 text-gray-900 ring-1 ring-black/10">{children}</div>;
 }
 
-function SafariToolbar({ t }: { t: T }) {
+/** Safari since iOS 26: address bar at the bottom, the ••• menu button next to it. */
+function SafariToolbar() {
   return (
     <Phone>
-      <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 text-blue-600 shadow">
-        <span className="text-2xl leading-none">‹</span>
-        <span className="flex-1 truncate rounded-full bg-gray-100 px-3 py-1 text-center text-sm text-gray-700">shaggers.vercel.app</span>
-        <span className={`p-1 ${ring}`} aria-label={t.ui.share}>
-          <ShareIcon />
+      <div className="flex items-center gap-2">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl leading-none text-gray-700 shadow">‹</span>
+        <span className="flex-1 truncate rounded-full bg-white px-4 py-2.5 text-center text-sm text-gray-700 shadow">shaggers.vercel.app</span>
+        <span className={`flex h-10 w-10 items-center justify-center bg-white text-xl font-bold leading-none text-gray-700 shadow ${ring} !rounded-full`} aria-label="•••">
+          •••
         </span>
-        <span className="text-xl leading-none text-gray-500">⋯</span>
+      </div>
+    </Phone>
+  );
+}
+
+/** The menu that opens from •••, with Share in it. */
+function PageMenu({ t }: { t: T }) {
+  const row = "flex items-center justify-between px-4 py-3";
+  return (
+    <Phone>
+      <div className="ml-auto w-4/5 divide-y divide-gray-200 rounded-xl bg-white">
+        <div className={`${row} font-semibold ${ring}`}><span>{t.ui.share}</span><ShareIcon className="h-6 w-6" /></div>
+        <div className={`${row} text-gray-500`}><span>{t.ui.bookmark}</span><span>📖</span></div>
       </div>
     </Phone>
   );
