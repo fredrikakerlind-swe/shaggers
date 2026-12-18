@@ -246,7 +246,7 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000401';
-select tests.expect_count('admin: reads the special prizes', 'select * from special_prizes', 1);
+select tests.expect_count('admin: reads the special prizes', $q$select * from special_prizes where season_id = '22222222-0000-0000-0000-000000000096'$q$, 1);
 select tests.expect_ok   ('admin: saves e-mail settings', $q$select set_email_settings('smtp.gmail.com', 465, 'me@example.com', 'abcd efgh ijkl mnop', 'Shaggers <me@example.com>')$q$);
 select tests.expect_ok   ('admin: empty password keeps the old one', $q$select set_email_settings('smtp.gmail.com', 465, 'me@example.com', '', 'Shaggers <me@example.com>')$q$);
 select tests.expect_value('admin: status says a password is saved (never shows it)', $q$select (jobs_status()->>'has_password') || ':' || (jobs_status() ? 'smtp_pass')::text$q$, 'true:false');
@@ -265,3 +265,16 @@ commit;
 select tests.expect_value('password stored without spaces', 'select smtp_pass from app_private', 'abcdefghijklmnop');
 
 update app_settings set reminders_mode = 'off', timezone = 'Europe/Stockholm', reminder_swish_time = '09:00';
+
+-- Peter's prizes (migration 20261222000000) and the extra facts
+select tests.expect_value('Peter''s five prizes exist for a season from 2026 on',
+  $q$select count(*)::text from special_prizes p join seasons s on s.id = p.season_id where s.year = 2026$q$, '5');
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-0000-0000-0000-000000000401';
+select tests.expect_value('prize stats: season total, not qualified, hcp start/end',
+  $q$select season_total || ',' || qualified || ',' || hcp_start || ',' || hcp_end || ',' || hcp_change from prize_stats('22222222-0000-0000-0000-000000000096') where full_name = 'Rem 1'$q$, '36,false,11.0,11.0,0.0');
+select tests.expect_ok   ('new season copied from 2026 brings the prizes', $q$select create_season_from((select id from seasons where year = 2026), 2095)$q$);
+select tests.expect_value('...without winners',
+  $q$select count(*) || ',' || count(winner_id) from special_prizes p join seasons s on s.id = p.season_id where s.year = 2095$q$, '5,0');
+commit;

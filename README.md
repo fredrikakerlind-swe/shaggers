@@ -65,6 +65,7 @@ Det enklaste är via webben:
    - `20261219000000_reminders_cash_prizes.sql`: påminnelser, kassa och hemliga specialpriser (steg 4)
    - `20261220000000_fix_where_clause.sql`: rättelse till steg 4 (sparande av mejlinställningar)
    - `20261221000000_green_jackets.sql`: Green Jacket-vinnarna 2020–2026 (kavajen vid namnet)
+   - `20261222000000_peters_prizes.sql`: Peters fem specialpriser och statistiken till dem
 
    När en ny fil dyker upp i mappen senare kör du bara den nya filen.
 3. Öppna `supabase/snippets/01_add_first_members.sql`. Byt ut e-postadresserna och Swishnumret, klistra in och kör.
